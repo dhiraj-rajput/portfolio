@@ -360,10 +360,6 @@
 }
 
 .toolsList {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
   width: 100%;
 }

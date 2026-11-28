@@ -1,0 +1,58 @@
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.measureClip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measureTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  gap: inherit;
+}
+
+.measureTag {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  min-width: 0;
+}
+
+.rowFill {
+  flex-wrap: nowrap;
+}
+
+.tagBase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 100%;
+}
+
+.tagFill {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}

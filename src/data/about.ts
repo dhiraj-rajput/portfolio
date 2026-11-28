@@ -49,7 +49,7 @@ export const engineerData: EngineerProfile = {
       degree: 'B.Tech in Computer Science (Cybersecurity & Forensics)',
       period: 'Aug 2023 - Present',
       grade: 'CGPA: 8.87 / 10.0',
-      location: 'Pune, India',
+      location: 'Pune, Maharashtra',
     },
     {
       institution: 'Smt. Chandibai Himathmal Mansukhani College',

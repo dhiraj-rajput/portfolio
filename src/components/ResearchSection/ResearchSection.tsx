@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { researchEntries } from '../../data/research';
 import { assetUrl } from '../../utils/assets';
 import { usePerfTier } from '../../hooks/usePerformanceTier';
 import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { ParticleLayer, type MinecraftParticle, type ParticleHandle } from './ParticleLayer';
 import { AutoPlayResearchVideo } from './AutoPlayResearchVideo';
+import { ResearchLightbox } from './ResearchLightbox';
+import { PackedTagList } from '../PackedTagList/PackedTagList';
 import styles from './ResearchSection.module.css';
 
 const LAVA_COLORS = ['#ffd700', '#ff6600', '#ff2200', '#ff8c00', '#ffffff', '#4a1103'];
@@ -47,6 +49,23 @@ export function ResearchSection() {
   const entryModeRef = useRef<'flow-with-scroll' | 'fall-to-last'>('flow-with-scroll');
 
   const particlesRef = useRef<ParticleHandle>(null);
+  const lightboxOpenerRef = useRef<HTMLElement | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const openLightbox = useCallback((idx: number, opener: HTMLElement) => {
+    lightboxOpenerRef.current = opener;
+    setLightboxIndex(idx);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
+  }, []);
+
+  const stepLightbox = useCallback((dir: 1 | -1) => {
+    setLightboxIndex((prev) =>
+      prev === null ? prev : (prev + dir + researchEntries.length) % researchEntries.length,
+    );
+  }, []);
 
   const [isLightMode, setIsLightMode] = useState<boolean>(() => {
     if (typeof document === 'undefined') return false;
@@ -465,7 +484,7 @@ export function ResearchSection() {
         </div>
 
         {/* Timeline Entries */}
-        {researchEntries.map((entry) => (
+        {researchEntries.map((entry, idx) => (
           <article key={entry.id} className={styles.entry}>
             {/* Timeline Spine Dot Node */}
             <div className={styles.spine}>
@@ -483,35 +502,51 @@ export function ResearchSection() {
               <p className={styles.venue}>{entry.venue}</p>
               <p className={styles.description}>{entry.description}</p>
 
-              {/* Media Preview: Video or Screenshot */}
+              {/* Media Preview: Video or Screenshot (clickable to expand/zoom in Lightbox) */}
               {entry.videoUrl ? (
                 <AutoPlayResearchVideo
                   src={assetUrl(entry.videoUrl)}
                   poster={entry.videoPoster ? assetUrl(entry.videoPoster) : undefined}
                   caption={entry.videoCaption}
+                  paused={lightboxIndex !== null}
+                  onExpand={(opener) => openLightbox(idx, opener)}
                 />
               ) : entry.image ? (
                 <div className={styles.mediaWrap}>
-                  <img
-                    src={assetUrl(entry.image)}
-                    alt={`${entry.title} Preview`}
-                    width={entry.imageWidth}
-                    height={entry.imageHeight}
-                    className={styles.mediaImg}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <button
+                    type="button"
+                    className={styles.mediaZoomTrigger}
+                    onClick={(e) => openLightbox(idx, e.currentTarget)}
+                    aria-label={`View and zoom ${entry.title} preview`}
+                  >
+                    <img
+                      src={assetUrl(entry.image)}
+                      alt={`${entry.title} Preview`}
+                      width={entry.imageWidth}
+                      height={entry.imageHeight}
+                      className={styles.mediaImg}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className={styles.mediaZoomHint} aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        <line x1="11" y1="8" x2="11" y2="14" />
+                        <line x1="8" y1="11" x2="14" y2="11" />
+                      </svg>
+                      <span>Click to zoom</span>
+                    </span>
+                  </button>
                 </div>
               ) : null}
 
               <div className={styles.footer}>
-                <div className={styles.tags}>
-                  {entry.tags.map((tag) => (
-                    <span key={tag} className={styles.tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                <PackedTagList
+                  tags={entry.tags}
+                  className={styles.tags}
+                  tagClassName={styles.tag}
+                />
 
                 {entry.link && entry.link !== '#' && (
                   <a
@@ -529,6 +564,14 @@ export function ResearchSection() {
           </article>
         ))}
       </div>
+
+      <ResearchLightbox
+        entries={researchEntries}
+        activeIndex={lightboxIndex}
+        onClose={closeLightbox}
+        onStep={stepLightbox}
+        openerRef={lightboxOpenerRef}
+      />
     </section>
   );
 }

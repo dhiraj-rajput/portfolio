@@ -324,12 +324,12 @@
     transform: none;
   }
 
-  /* Bottom bar: copyright on top, two full-width buttons below; room for the floating scroll-to-top button */
+  /* Bottom bar: copyright on top, two full-width buttons below (ScrollToTop auto-hides over footer) */
   .bottomInner {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    padding: 16px 18px calc(84px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
     gap: 14px;
   }
 

@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import { hobbies, type HobbyItem } from '../../data/hobbies';
 import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { CinemaIcon, TechCpuIcon, BookPagesIcon, GamepadIcon, BallIcon, MedalIcon } from './HobbyIcons';
+import { PackedTagList } from '../PackedTagList/PackedTagList';
 import styles from './BeyondSection.module.css';
 
 /**
@@ -86,13 +87,11 @@ function InteractiveHobbyCard({ hobby, reduced }: { hobby: HobbyItem; reduced: b
       </div>
 
       {hobby.tags && hobby.tags.length > 0 && (
-        <div className={styles.tags}>
-          {hobby.tags.map((tag) => (
-            <span key={tag} className={styles.tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
+        <PackedTagList
+          tags={hobby.tags}
+          className={styles.tags}
+          tagClassName={styles.tag}
+        />
       )}
     </article>
   );

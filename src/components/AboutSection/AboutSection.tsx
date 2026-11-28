@@ -71,7 +71,7 @@ export function AboutSection() {
                         <div className={styles.eduMeta}>
                           <span className={styles.eduGrade}>{item.grade}</span>
                           {item.location && (
-                            <span className={styles.eduLocation}>• {item.location}</span>
+                            <span className={styles.eduLocation}>{item.location}</span>
                           )}
                         </div>
                       </div>

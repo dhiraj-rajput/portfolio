@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { projects } from '../../data/projects';
 import { isMotionReduced } from '../../hooks/useMotionReduced';
 import { CodeIcon, LinkIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
+import { PackedTagList } from '../PackedTagList/PackedTagList';
 import { ProjectDots } from './ProjectDots';
 import styles from './ProjectsSection.module.css';
 
@@ -344,13 +345,11 @@ export function ProjectsSection() {
               {/* Technologies & Tools */}
               <div className={styles.toolsSection}>
                 <span className={styles.toolsLabel}>Technologies &amp; Tools</span>
-                <div className={styles.toolsList}>
-                  {(currentProject.toolsUsed || currentProject.tags).map((tool) => (
-                    <span key={tool} className={styles.toolTag}>
-                      {tool}
-                    </span>
-                  ))}
-                </div>
+                <PackedTagList
+                  tags={currentProject.toolsUsed || currentProject.tags}
+                  className={styles.toolsList}
+                  tagClassName={styles.toolTag}
+                />
               </div>
             </div>
 
