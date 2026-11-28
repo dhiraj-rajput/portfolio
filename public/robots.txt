@@ -10,9 +10,11 @@ Disallow: /art/*.webp$
 # OpenAI Search & Assistants
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /art/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /art/
 
 User-agent: GPTBot
 Allow: /
@@ -21,9 +23,11 @@ Disallow: /art/
 # Anthropic Claude Search & Assistants
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /art/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /art/
 
 User-agent: ClaudeBot
 Allow: /
@@ -36,9 +40,11 @@ Disallow: /art/
 # Perplexity AI Search & Assistants
 User-agent: PerplexityBot
 Allow: /
+Disallow: /art/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /art/
 
 # Google, Apple & Common Crawl AI Agents
 User-agent: Google-Extended

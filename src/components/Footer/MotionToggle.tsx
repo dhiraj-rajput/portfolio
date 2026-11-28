@@ -1,31 +1,17 @@
-import { useSyncExternalStore } from 'react';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './Footer.module.css';
 
 /**
- * Optional in-site "calm the page" switch. Animations are ON by default for
- * everyone; this only acts when a visitor explicitly turns motion off.
+ * In-site "Animations: on/off" switch. Animations are ON by default on every load/refresh;
+ * toggling off applies instantly for the current visit without persisting across refreshes.
  */
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-  return () => observer.disconnect();
-}
-
-const getSnapshot = () => document.documentElement.getAttribute('data-motion') === 'reduced';
-const getServerSnapshot = () => false;
-
 export function MotionToggle() {
-  const reduced = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const reduced = useMotionReduced();
 
   const toggle = () => {
     const next = !reduced;
     if (next) document.documentElement.setAttribute('data-motion', 'reduced');
     else document.documentElement.removeAttribute('data-motion');
-    try {
-      localStorage.setItem('motion', next ? 'reduced' : 'full');
-    } catch {
-      // storage may be unavailable
-    }
   };
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { projects } from '../../data/projects';
+import { isMotionReduced } from '../../hooks/useMotionReduced';
 import { CodeIcon, LinkIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { ProjectDots } from './ProjectDots';
 import styles from './ProjectsSection.module.css';
@@ -20,9 +21,19 @@ export function ProjectsSection() {
   const currentDxRef = useRef(0);
   const isDraggingRef = useRef(false);
   const rafIdRef = useRef<number | null>(null);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   const total = projects.length;
   const currentProject = projects[currentIndex];
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
 
   /**
    * Smoothly throw the current card and bring in the target project card
@@ -31,6 +42,26 @@ export function ProjectsSection() {
     (direction: 'left' | 'right', target: 'next' | 'prev' | number = 'next') => {
       const card = cardRef.current;
       if (!card || isAnimating) return;
+
+      const applyIndex = () => {
+        if (typeof target === 'number') {
+          setCurrentIndex(((target % total) + total) % total);
+        } else if (target === 'next') {
+          setCurrentIndex((prev) => (prev + 1) % total);
+        } else {
+          setCurrentIndex((prev) => (prev - 1 + total) % total);
+        }
+      };
+
+      // Instant switch when Animations: off is active
+      if (isMotionReduced()) {
+        card.style.transition = 'none';
+        card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+        card.style.opacity = '1';
+        currentDxRef.current = 0;
+        applyIndex();
+        return;
+      }
 
       setIsAnimating(true);
       const throwOutX = direction === 'left' ? -window.innerWidth * 0.9 : window.innerWidth * 0.9;
@@ -42,16 +73,8 @@ export function ProjectsSection() {
       card.style.opacity = '0';
 
       // 2. Change project index and slide in from opposite edge
-      setTimeout(() => {
-        React.startTransition(() => {
-          if (typeof target === 'number') {
-            setCurrentIndex(((target % total) + total) % total);
-          } else if (target === 'next') {
-            setCurrentIndex((prev) => (prev + 1) % total);
-          } else {
-            setCurrentIndex((prev) => (prev - 1 + total) % total);
-          }
-        });
+      scheduleTimeout(() => {
+        React.startTransition(applyIndex);
 
         const enterFromX = direction === 'left' ? 120 : -120;
         const enterRotate = direction === 'left' ? 8 : -8;
@@ -65,20 +88,20 @@ export function ProjectsSection() {
         void card.offsetHeight;
 
         // Glide smoothly into center position
-        requestAnimationFrame(() => {
+        rafIdRef.current = requestAnimationFrame(() => {
           card.style.transition =
             'transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease';
           card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
           card.style.opacity = '1';
 
-          setTimeout(() => {
+          scheduleTimeout(() => {
             setIsAnimating(false);
             currentDxRef.current = 0;
           }, 420);
         });
       }, 300);
     },
-    [isAnimating, total]
+    [isAnimating, total, scheduleTimeout]
   );
 
   const handleNext = useCallback(() => {
@@ -190,10 +213,13 @@ export function ProjectsSection() {
     currentDxRef.current = 0;
   };
 
-  // Cancel any pending drag frame on unmount
+  // Cancel any pending drag frames and timers on unmount
   useEffect(() => {
+    const timers = timersRef.current;
     return () => {
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      timers.forEach(clearTimeout);
+      timers.clear();
     };
   }, []);
 
@@ -239,7 +265,7 @@ export function ProjectsSection() {
 
         {/* Counter and Drag Cue in Header */}
         <div className={styles.counterBlock}>
-          <span className={styles.counter}>
+          <span className={styles.counter} aria-live="polite" aria-atomic="true">
             <span className={styles.counterActive}>
               {String(currentIndex + 1).padStart(2, '0')}
             </span>{' '}

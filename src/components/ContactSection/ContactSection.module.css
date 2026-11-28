@@ -113,23 +113,18 @@
   filter: brightness(1.22);
 }
 
-/* Hand Target Row Highlight */
+/* Hand Target Row Highlight (constant padding on .detailItem prevents layout shift) */
 .detailItem.handTargetRow {
   background: var(--bg-surface-elevated);
   border-radius: 10px;
-  padding-left: 12px;
-  padding-right: 12px;
-  transition: background 0.2s ease, padding 0.2s ease;
 }
 
-/* Hand Click Effect on Detail Links */
+/* Hand Click Effect on Detail Links (constant padding on .detailLink prevents layout shift) */
 .detailLink.handClickedLink {
-  transform: scale(0.96) translateX(-4px);
+  transform: scale(0.97);
   color: var(--color-accent-text, var(--color-accent)) !important;
   text-shadow: 0 0 10px var(--color-accent-subtle);
   background: var(--color-accent-subtle);
-  padding: 3px 10px;
-  border-radius: 8px;
   box-shadow: 0 0 14px var(--color-accent-subtle);
 }
 
@@ -159,6 +154,13 @@
   margin: 0;
 }
 
+.ctaGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .ctaBtn {
   display: inline-flex;
   align-items: center;
@@ -181,6 +183,30 @@
   box-shadow: 0 6px 20px var(--color-accent-subtle);
 }
 
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.copyBtn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text, var(--color-accent));
+  background: var(--color-accent-subtle);
+  transform: translateY(-2px);
+}
+
 /* Right Side: Detail List */
 .right {
   display: flex;
@@ -201,9 +227,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 0;
+  padding: 16px 12px;
+  margin: 0 -12px;
   border-bottom: 1px solid var(--border-subtle);
-  transition: background 0.25s ease, padding 0.25s ease;
+  transition: background 0.25s ease;
 }
 
 .detailItem:first-child {
@@ -226,6 +253,9 @@
   color: var(--text-primary);
   text-decoration: none;
   text-align: right;
+  padding: 3px 10px;
+  margin: -3px -10px;
+  border-radius: 8px;
   transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
   word-break: break-word;
 }
@@ -275,7 +305,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    padding: 12px 0;
+    padding: 12px 10px;
+    margin: 0 -10px;
   }
 
   .detailLabel {
@@ -288,7 +319,13 @@
     font-size: 14.5px;
   }
 
-  .ctaBtn {
+  .ctaGroup {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ctaBtn,
+  .copyBtn {
     width: 100%;
     justify-content: center;
     height: 44px;

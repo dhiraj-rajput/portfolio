@@ -130,6 +130,7 @@
 .cardTrack {
   position: relative;
   flex: 1;
+  min-width: 0;
   width: 100%;
   perspective: 1200px;
 }
@@ -145,7 +146,7 @@
   flex-direction: column;
   gap: 28px;
   box-shadow: var(--card-shadow);
-  overflow: hidden;
+  overflow: clip;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -214,32 +215,43 @@
 .stepDots {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 
 .stepDot {
   position: relative;
+  min-width: 24px;
+  height: 44px;
+  margin: -12px 0;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.stepDot::before {
+  content: '';
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  padding: 0;
+  transition: width 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.stepDot::after {
-  content: '';
-  position: absolute;
-  inset: -17px -8px; /* 44px touch target around the 10px dot */
-}
-
-.stepDot:hover {
+.stepDot:hover::before {
   border-color: var(--color-accent);
 }
 
 .stepDotActive {
+  min-width: 34px;
+}
+
+.stepDotActive::before {
   width: 26px;
   border-radius: 100px;
   background: var(--color-accent);
@@ -441,6 +453,10 @@
   opacity: 0.75;
 }
 
+.mobileNavRow {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .stage {
@@ -534,15 +550,19 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    min-width: 0;
     padding-top: 6px;
-    gap: 12px;
+    gap: 8px;
   }
 
   .mobileNavBtn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
+    justify-content: center;
+    min-height: 44px;
+    flex-shrink: 0;
+    gap: 5px;
+    padding: 8px 12px;
     border-radius: 10px;
     background: var(--bg-surface-elevated);
     border: 1px solid var(--border-subtle);
@@ -561,13 +581,18 @@
   }
 
   .mobileNavHint {
+    flex: 1;
+    min-width: 0;
     font-family: var(--font-body);
-    font-size: 12.5px;
+    font-size: 12px;
+    line-height: 1.25;
     color: var(--text-muted);
     text-align: center;
   }
 }
 
-.mobileNavRow {
-  display: none;
+@media (max-width: 395px) {
+  .mobileNavHint {
+    display: none;
+  }
 }

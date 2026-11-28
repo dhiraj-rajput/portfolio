@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { techDomains } from '../../data/experience';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './TechExpertiseSection.module.css';
 
 const renderCardSuit = (index: number) => {
@@ -39,34 +40,35 @@ const renderCardSuit = (index: number) => {
  * into view. Then, they deal out one by one smoothly and re-stack when scrolled out.
  */
 export function TechExpertiseSection() {
+  const reduced = useMotionReduced();
   const [isSpread, setIsSpread] = useState(false);
   const deckRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = deckRef.current;
-    if (!el) return;
+    if (!el || isSpread) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          // Trigger spread reliably on all device heights & aspect ratios as soon as deck enters
+        for (const entry of entries) {
           if (entry.isIntersecting) {
             setIsSpread(true);
-          } else {
-            // Re-stack when out of view so it animates again when scrolled back
-            setIsSpread(false);
+            observer.disconnect();
+            break;
           }
-        });
+        }
       },
       {
-        threshold: 0.08,
-        rootMargin: '60px 0px -30px 0px',
+        threshold: 0.05,
+        rootMargin: '80px 0px -20px 0px',
       }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [isSpread]);
+
+  const spreadActive = reduced || isSpread;
 
   return (
     <section id="expertise" className={styles.section} aria-label="Technical Expertise">
@@ -82,7 +84,7 @@ export function TechExpertiseSection() {
       {/* Attach ref to the deck stage itself so it spreads when cards are in view */}
       <div
         ref={deckRef}
-        className={`${styles.deckStage} ${isSpread ? styles.isSpread : styles.isStacked}`}
+        className={`${styles.deckStage} ${spreadActive ? styles.isSpread : styles.isStacked}`}
       >
         <div className={styles.grid}>
           {techDomains.map((domain, index) => (

@@ -37,7 +37,7 @@ function App() {
         <TechStack />
 
         {/* Meteor shower zone: covers from About through Contact */}
-        <div className={styles.meteorZone}>
+        <div className={styles.meteorZone} data-pause-offscreen>
           <MeteorShower count={18} />
 
           <main id="main" tabIndex={-1} className={styles.sections}>

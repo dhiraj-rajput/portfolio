@@ -14,7 +14,7 @@
         document.documentElement.setAttribute('data-loading', '1');
         try { if (localStorage.getItem('perf-tier') === 'low') document.documentElement.setAttribute('data-perf', 'low'); } catch (e) {}
         try {
-          if (localStorage.getItem('motion') === 'reduced') document.documentElement.setAttribute('data-motion', 'reduced');
+          localStorage.removeItem('motion');
           var t = localStorage.getItem('theme');
           if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', t);
@@ -47,10 +47,6 @@
     <link rel="describedby" type="text/markdown" title="LLM Context Summary" href="./llms.txt" />
     <link rel="alternate" type="text/markdown" title="Full LLM Portfolio Knowledge Base" href="./llms-full.txt" />
     <link rel="author" type="text/plain" href="./about.txt" />
-
-    <!-- ══════════════════════════════════════════════════════
-         GEO META TAGS (Local SEO & Regional Discovery)
-    ══════════════════════════════════════════════════════ -->
 
     <!-- ══════════════════════════════════════════════════════
          IDENTITY VERIFICATION & ENTITY LINKING (AEO / GEO)
@@ -348,6 +344,25 @@
               "Redis"
             ],
             "description": "Security operations and intrusion simulation platform built with Go agents, Django REST, Celery, and Redis queues."
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Integrating Computer Vision & LLMs for Real-Time Blind Navigation",
+            "author": {
+              "@id": "https://djphantom.tech/#person"
+            },
+            "url": "https://doi.org/10.7759/s44389-026-00265-x",
+            "programmingLanguage": [
+              "Python",
+              "OpenCV",
+              "LLMs",
+              "Raspberry Pi"
+            ],
+            "description": "Springer Nature published wearable combining Raspberry Pi edge vision and LLMs for obstacle navigation."
           }
         }
       ]

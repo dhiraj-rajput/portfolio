@@ -224,8 +224,8 @@
 .mobileBackdrop {
   position: fixed;
   inset: 0;
-  top: 58px;
-  height: calc(100dvh - 58px);
+  top: var(--navbar-height, 69px);
+  height: calc(100dvh - var(--navbar-height, 69px));
   background: rgba(var(--shadow-rgb), 0.6);
   z-index: 49;
   animation: fadeIn 0.2s ease;
@@ -236,7 +236,7 @@
   top: 0;
   left: 0;
   right: 0;
-  max-height: calc(100dvh - 58px);
+  max-height: calc(100dvh - var(--navbar-height, 69px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -410,7 +410,7 @@
   }
 }
 
-/* Phones: everything must fit on one row at 360px */
+/* Phones: true 44px touch targets that still fit cleanly on one row down to 320px */
 @media (max-width: 480px) {
   .inner {
     padding: 8px 10px;
@@ -419,7 +419,7 @@
 
   .logoImg {
     height: 34px;
-    max-width: 56px;
+    max-width: 52px;
   }
 
   .rightActions {
@@ -433,19 +433,19 @@
   .resumeButton,
   .expandableButton,
   .hamburgerBtn {
-    height: 40px;
-    border-radius: 9px;
+    height: 44px;
+    border-radius: 10px;
     position: relative;
   }
 
   .expandableButton,
   .hamburgerBtn {
-    width: 40px;
+    width: 44px;
     padding: 0;
   }
 
   .expandableButton:hover {
-    width: 40px;
+    width: 44px;
     padding: 0;
   }
 
@@ -454,26 +454,57 @@
     gap: 5px;
     font-size: 13px;
   }
-
-  /* keep a 44px touch target around the 40px visuals */
-  .resumeButton::after,
-  .expandableButton::after,
-  .hamburgerBtn::after {
-    content: '';
-    position: absolute;
-    inset: -2px;
-  }
 }
 
-/* Very narrow phones (<=350px): Resume collapses to its icon so the row still fits */
-@media (max-width: 350px) {
+/* Very narrow phones (<=368px): Resume collapses to its 44x44 icon so the row fits with zero overflow */
+@media (max-width: 368px) {
   .resumeText {
     display: none;
   }
 
   .resumeButton {
-    width: 40px;
+    width: 44px;
     padding: 0;
+    justify-content: center;
+  }
+}
+
+/* Short landscape viewports (e.g. 844x390): compact 2-col links + 4-col socials so nothing clips */
+@media (max-height: 500px) {
+  .mobileDrawer {
+    padding: 10px 16px 14px;
+    gap: 8px;
+  }
+
+  .mobileNavList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+
+  .mobileNavLink {
+    padding: 7px 10px;
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  .mobileDivider {
+    margin: 2px 0;
+  }
+
+  .mobileDrawerFooter {
+    gap: 6px;
+  }
+
+  .mobileSocialGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mobileSocialCard {
+    padding: 6px 10px;
+    font-size: 13px;
+    min-height: 38px;
     justify-content: center;
   }
 }

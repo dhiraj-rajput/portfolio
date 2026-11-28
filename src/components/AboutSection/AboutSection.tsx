@@ -64,7 +64,7 @@ export function AboutSection() {
                       </div>
                       <div className={styles.eduContent}>
                         <div className={styles.eduRowTop}>
-                          <h4 className={styles.eduInstitution}>{item.institution}</h4>
+                          <h3 className={styles.eduInstitution}>{item.institution}</h3>
                           <span className={styles.eduPeriod}>{item.period}</span>
                         </div>
                         <p className={styles.eduDegree}>{item.degree}</p>

@@ -11,7 +11,16 @@
  * - 0 external dependencies, pure 60/120fps requestAnimationFrame
  */
 
+import { isMotionReduced } from '../hooks/useMotionReduced';
+
 let activeAnimationId: number | null = null;
+
+function getDefaultStickyOffset(): number {
+  if (typeof document === 'undefined') return 84;
+  const header = document.querySelector('header');
+  const headerHeight = header ? header.getBoundingClientRect().height : 68;
+  return Math.round(headerHeight) + 16;
+}
 
 /**
  * Flutter Curves.fastOutSlowIn cubic bezier solver:
@@ -147,15 +156,16 @@ export function flutterScrollTo(
     return;
   }
 
-  // Tight top spacing (16px) so sections align right near the top without leaving a gap
-  const verticalOffset = options?.offset ?? 16;
-  const initialTargetY = resolveTargetY(element, numericTarget, verticalOffset);
+  // Clear the sticky navbar cleanly so headings never land behind it
+  const verticalOffset = options?.offset ?? getDefaultStickyOffset();
+  const targetY = resolveTargetY(element, numericTarget, verticalOffset);
 
   const startY = window.scrollY || window.pageYOffset;
-  const initialDistance = initialTargetY - startY;
+  const initialDistance = targetY - startY;
 
-  // If already at destination, stop
-  if (Math.abs(initialDistance) < 2) {
+  // If already at destination or Animations: off, jump cleanly without animating
+  if (Math.abs(initialDistance) < 2 || isMotionReduced()) {
+    window.scrollTo(0, targetY);
     options?.onComplete?.();
     return;
   }
@@ -163,7 +173,7 @@ export function flutterScrollTo(
   // Physics duration: scaled naturally by distance
   const travelTime =
     options?.duration ??
-    Math.min(850, Math.max(480, Math.round(Math.abs(initialDistance) * 0.28 + 360)));
+    Math.min(850, Math.max(420, Math.round(Math.abs(initialDistance) * 0.25 + 320)));
 
   const startTime = performance.now();
 
@@ -172,15 +182,14 @@ export function flutterScrollTo(
     const progress = Math.min(1, elapsed / travelTime);
     const easedProgress = fastOutSlowIn(progress);
 
-    // Re-evaluate live target position so any layout/image updates never cause an offset error
-    const liveTargetY = resolveTargetY(element, numericTarget, verticalOffset);
-    const nextPosition = startY + (liveTargetY - startY) * easedProgress;
+    const nextPosition = startY + (targetY - startY) * easedProgress;
     window.scrollTo(0, nextPosition);
 
     if (progress < 1) {
       activeAnimationId = requestAnimationFrame(step);
     } else {
-      window.scrollTo(0, liveTargetY);
+      const finalTargetY = resolveTargetY(element, numericTarget, verticalOffset);
+      window.scrollTo(0, finalTargetY);
       activeAnimationId = null;
       options?.onComplete?.();
     }

@@ -3,13 +3,11 @@ import { createPortal } from 'react-dom';
 import { artPieces, type ArtPiece } from '../../data/art';
 import { useArtLikes } from '../../hooks/useArtLikes';
 import { useScrollLock } from '../../hooks/useScrollLock';
+import { assetUrl } from '../../utils/assets';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, HeartIcon } from '../icons';
 import styles from './ArtSection.module.css';
 
 const blockDefault = (e: React.SyntheticEvent) => e.preventDefault();
-
-/** Time the one-line caption is held on screen before the drawing smoothly unfolds (ms). */
-const LINE_HOLD_MS = 1100;
 
 /** Track full-resolution lightbox images already fetched & decoded in the background. */
 const preloadedFull = new Set<string>();
@@ -36,7 +34,7 @@ function preloadFullArt(file: string): Promise<void> {
       }
     };
     img.onerror = done;
-    img.src = `/art/${file}.webp`;
+    img.src = assetUrl(`art/${file}.webp`);
   });
 
   inFlightFull.set(file, task);
@@ -106,7 +104,7 @@ function ArtImage({
     >
       <img
         ref={imgRef}
-        src={`/art/${piece.file}${thumb ? '-sm' : ''}.webp`}
+        src={assetUrl(`art/${piece.file}${thumb ? '-sm' : ''}.webp`)}
         alt={`Hand-drawn ${piece.title} by Dhiraj Rajput`}
         width={thumb ? 720 : piece.width}
         height={thumb ? 900 : piece.height}
@@ -126,7 +124,7 @@ export function ArtSection() {
   const [expanded, setExpanded] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [readyId, setReadyId] = useState<string | null>(null);
-  const [holdDoneId, setHoldDoneId] = useState<string | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -137,13 +135,11 @@ export function ArtSection() {
   const closeLightbox = useCallback(() => {
     setIndex(null);
     setReadyId(null);
-    setHoldDoneId(null);
   }, []);
 
   const openPiece = useCallback((i: number, opener: HTMLElement) => {
     openerRef.current = opener;
     setReadyId(null);
-    setHoldDoneId(null);
     setIndex(i);
   }, []);
 
@@ -154,7 +150,6 @@ export function ArtSection() {
 
   const step = useCallback((dir: 1 | -1) => {
     setReadyId(null);
-    setHoldDoneId(null);
     setIndex((i) => (i === null ? i : (i + dir + artPieces.length) % artPieces.length));
   }, []);
 
@@ -162,9 +157,29 @@ export function ArtSection() {
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowRight') step(1);
-      else if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowRight') {
+        step(1);
+      } else if (e.key === 'ArrowLeft') {
+        step(-1);
+      } else if (e.key === 'Tab') {
+        const container = lightboxRef.current;
+        if (!container) return;
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     const opener = openerRef.current;
@@ -198,20 +213,11 @@ export function ArtSection() {
     };
   }, [mounted]);
 
-  useEffect(() => {
-    if (!active) return;
-    const id = active.id;
-    const timer = setTimeout(() => {
-      setHoldDoneId(id);
-    }, LINE_HOLD_MS);
-    return () => clearTimeout(timer);
-  }, [active]);
-
   const handleLightboxImageReady = useCallback((id: string) => {
     setReadyId(id);
   }, []);
 
-  const revealed = Boolean(active && readyId === active.id && holdDoneId === active.id);
+  const revealed = Boolean(active && readyId === active.id);
 
   return (
     <section id="art" className={styles.section} aria-label="Sketchbook">
@@ -312,6 +318,7 @@ export function ArtSection() {
       {active &&
         createPortal(
           <div
+            ref={lightboxRef}
             className={styles.lightbox}
             role="dialog"
             aria-modal="true"

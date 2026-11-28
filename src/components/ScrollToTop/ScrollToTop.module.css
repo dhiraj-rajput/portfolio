@@ -2,7 +2,7 @@
   position: fixed;
   bottom: clamp(20px, 3.5vw, 32px);
   right: clamp(20px, 3.5vw, 32px);
-  z-index: 99;
+  z-index: 40;
   width: 44px;
   height: 44px;
   border-radius: 12px;

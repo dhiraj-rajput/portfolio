@@ -157,8 +157,8 @@
   justify-content: center;
   gap: 6px;
   min-width: 44px;
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(14, 11, 9, 0.72);
@@ -593,6 +593,43 @@
 
   .lightbox {
     padding-bottom: 72px;
+  }
+}
+
+/* Short landscape screens (e.g. 844x390): tighter lightbox padding & compact like pill */
+@media (max-height: 500px) {
+  .lightbox {
+    padding: 12px 64px 12px;
+  }
+
+  .stage {
+    gap: 8px;
+  }
+
+  .stage .shielded img {
+    max-height: calc(100dvh - 88px);
+  }
+
+  .likeCtrl {
+    top: 8px;
+    right: 8px;
+    min-width: 54px;
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  .likeCtrl .likeCount {
+    font-size: 13px;
+  }
+
+  .caption {
+    font-size: 12.5px;
+    gap: 4px 10px;
+  }
+
+  .caption strong {
+    font-size: 14px;
   }
 }
 

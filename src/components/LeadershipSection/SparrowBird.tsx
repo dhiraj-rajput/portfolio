@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './LeadershipSection.module.css';
 
 type BirdPhase = 'hidden' | 'flyIn' | 'perched' | 'flyOut' | 'gone';
@@ -110,22 +111,28 @@ function BirdSvg({ isFlying, hasLanded }: { isFlying: boolean; hasLanded: boolea
  * 5. Automatically loops back after 2.5 seconds and can also be replayed on click!
  */
 export function SparrowBird({ trigger }: { trigger: number }) {
+  const reduced = useMotionReduced();
   const [phase, setPhase] = useState<BirdPhase>('hidden');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    if (reduced) {
+      timerRef.current = setTimeout(() => setPhase('hidden'), 0);
+      return () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+      };
+    }
     timerRef.current = setTimeout(() => {
       setPhase(trigger > 0 ? 'flyIn' : 'hidden');
     }, 0);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [trigger]);
+  }, [trigger, reduced]);
 
   const handleFlyInEnd = () => {
     setPhase('perched');
-    // Sits adorably on the button for 3.2 seconds, then cheerfully takes off into the sky!
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setPhase('flyOut');
@@ -140,36 +147,12 @@ export function SparrowBird({ trigger }: { trigger: number }) {
     }, 2500);
   };
 
-  const handleReplayClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setPhase('hidden');
-    requestAnimationFrame(() => {
-      setPhase('flyIn');
-    });
-  };
-
-  if (phase === 'hidden' || phase === 'gone') {
-    return (
-      <span
-        className={styles.sparrowPerch}
-        aria-hidden="true"
-        onClick={handleReplayClick}
-        title="Click me to see the sparrow fly!"
-        style={{ cursor: 'pointer', pointerEvents: 'auto' }}
-      />
-    );
+  if (reduced || phase === 'hidden' || phase === 'gone') {
+    return null;
   }
 
   return (
-    <span
-      className={styles.sparrowPerch}
-      aria-hidden="true"
-      onClick={handleReplayClick}
-      title="Click me to see the sparrow fly!"
-      style={{ cursor: phase === 'perched' ? 'pointer' : 'default', pointerEvents: 'auto' }}
-    >
+    <span className={styles.sparrowPerch} aria-hidden="true">
       {phase === 'flyIn' && (
         <span
           className={styles.birdFlyIn}

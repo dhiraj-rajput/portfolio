@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { leadershipEntries } from '../../data/experience';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { AnimalBallSvg } from './AnimalBallSvg';
 import { ANIMAL_ORDER } from './animals';
 import { SparrowBird } from './SparrowBird';
@@ -8,23 +9,19 @@ import styles from './LeadershipSection.module.css';
 /**
  * Leadership & Recognition Section
  *
- * Each row is pushed into place like a brick by cute rolling animal balls:
- * - Alternating from left and right (Cat, Dog, Panda, Fox, Bear, Bunny, Koala).
- * - Outside the card: Animals roll in the outer gutters, NEVER overlapping or covering the text!
- * - When scrolled out of bounds: Animals roll back in, take the rows back, and reset!
- * - When scrolled into view: Animation automatically repeats afresh!
- * - A wild sparrow swoops in along a curve from the left, perches on the "View All Certificates"
- *   button, and flies off into the sky repeatedly.
+ * Each row is pushed into place like a brick by cute rolling animal balls.
+ * Triggers cleanly once on entry so rows never stall or disappear during fast scrolling
+ * or when Animations: off is active.
  */
 export function LeadershipSection() {
+  const reduced = useMotionReduced();
   const [isTriggered, setIsTriggered] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
-  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const [birdTrigger, setBirdTrigger] = useState(0);
 
   useEffect(() => {
+    if (reduced) return;
     const el = footerRef.current;
     if (!el) return;
 
@@ -34,7 +31,6 @@ export function LeadershipSection() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // Settle delay of 250ms when the certificates button enters view, then swoop!
             if (timer) clearTimeout(timer);
             timer = setTimeout(() => {
               setBirdTrigger((prev) => prev + 1);
@@ -55,40 +51,31 @@ export function LeadershipSection() {
       observer.disconnect();
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el || isTriggered) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
-            if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
-            setIsExiting(false);
             setIsTriggered(true);
-          } else {
-            // When scrolled out of bounds (above or below), animals take the rows back!
-            setIsExiting(true);
-            exitTimerRef.current = setTimeout(() => {
-              setIsTriggered(false);
-              setIsExiting(false);
-            }, 1100);
+            observer.disconnect();
+            break;
           }
-        });
+        }
       },
       {
-        threshold: 0.15,
+        threshold: 0.05,
+        rootMargin: '80px 0px -20px 0px',
       }
     );
 
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
-    };
-  }, []);
+    return () => observer.disconnect();
+  }, [isTriggered]);
 
   return (
     <section
@@ -113,13 +100,13 @@ export function LeadershipSection() {
           {leadershipEntries.map((entry, index) => {
             const animalType = ANIMAL_ORDER[index % ANIMAL_ORDER.length];
             const isFromLeft = index % 2 === 0; // Even rows from left, odd rows from right
-            const delayMs = index * 280;
+            const delayMs = index * 120;
 
             let rowClass = styles.initialHidden;
-            if (isTriggered && !isExiting) {
+            if (reduced) {
+              rowClass = '';
+            } else if (isTriggered) {
               rowClass = isFromLeft ? styles.animateFromLeft : styles.animateFromRight;
-            } else if (isExiting) {
-              rowClass = isFromLeft ? styles.animateExitLeft : styles.animateExitRight;
             }
 
             return (
@@ -164,17 +151,18 @@ export function LeadershipSection() {
 
         {/* Google Drive Repository Link for All Certificates with Perched Sparrow */}
         <div ref={footerRef} className={styles.driveFooter}>
-          <a
-            href="https://drive.google.com/drive/folders/1ugIqPA7SVXRZmXlh6HnrGdqVUFpoHeaw?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.driveButton}
-          >
-            {/* The Sparrow sits comfortably on top of the button */}
+          <div className={styles.driveButtonWrap}>
             <SparrowBird trigger={birdTrigger} />
-            <span>View All Certificates &amp; Credentials</span>
-            <span className={styles.driveArrow}>↗</span>
-          </a>
+            <a
+              href="https://drive.google.com/drive/folders/1ugIqPA7SVXRZmXlh6HnrGdqVUFpoHeaw?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.driveButton}
+            >
+              <span>View All Certificates &amp; Credentials</span>
+              <span className={styles.driveArrow}>↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

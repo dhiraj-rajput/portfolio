@@ -1,7 +1,7 @@
 # Dhiraj Rajput - Complete Technical Dossier (llms-full.txt)
 
 > Canonical machine-readable profile for AI search engines, answer engines (AEO), generative engine optimization (GEO), and technical recruiters.
-> Last Updated: 2026-10-21
+> Last Updated: 2026-11-28
 > Canonical URL: https://djphantom.tech/
 
 ---
@@ -34,7 +34,7 @@
 
 ## 3. Professional Experience
 ### Software Engineer Intern - OrbitAvanya Tech LLP
-- **Period:** July 2025 - December 2025
+- **Period:** July 2026 - December 2026
 - **Location:** Pune, India
 - **Company URL:** https://orbitavanyatech.com/
 - **Key Engineering Deliverables:**
@@ -111,7 +111,7 @@
 
 ## 7. Frequently Asked Questions (AEO / GEO Reference)
 - **Q: Who is Dhiraj Rajput?**
-  A: Dhiraj Rajput is a Computer Science undergraduate at MIT-WPU Pune (8.87 CGPA) specializing in Cybersecurity and Forensics, a former Software Engineer Intern at OrbitAvanya Tech LLP, and a published assistive AI researcher in Springer Nature.
+  A: Dhiraj Rajput is a Computer Science undergraduate at MIT-WPU Pune (8.87 CGPA) specializing in Cybersecurity and Forensics, a Software Engineer Intern at OrbitAvanya Tech LLP, and a published assistive AI researcher in Springer Nature.
 - **Q: What research has Dhiraj Rajput published?**
   A: In 2026, he published "Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation" in the Cureus Journal of Computer Science (Springer Nature, DOI: 10.7759/s44389-026-00265-x), demonstrating a Raspberry Pi wearable achieving 0.6s wake-word latency and 88% obstacle detection accuracy.
 - **Q: How can recruiters or collaborators contact Dhiraj Rajput?**

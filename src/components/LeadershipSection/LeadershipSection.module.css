@@ -112,11 +112,11 @@
    then rolls back off in the outside margin!
    ==================================================== */
 .animateFromLeft .animalRoller {
-  animation: rollPushFromLeft 2.2s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
+  animation: rollPushFromLeft 1.45s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
 }
 
 .animateFromLeft .itemContent {
-  animation: brickPushFromLeft 2.2s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
+  animation: brickPushFromLeft 1.45s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
 }
 
 @keyframes rollPushFromLeft {
@@ -184,11 +184,11 @@
    then rolls back off in the outside margin!
    ==================================================== */
 .animateFromRight .animalRoller {
-  animation: rollPushFromRight 2.2s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
+  animation: rollPushFromRight 1.45s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
 }
 
 .animateFromRight .itemContent {
-  animation: brickPushFromRight 2.2s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
+  animation: brickPushFromRight 1.45s cubic-bezier(0.25, 1, 0.5, 1) var(--anim-delay) both;
 }
 
 @keyframes rollPushFromRight {
@@ -377,6 +377,12 @@
   justify-content: center;
   border-top: 1px solid var(--border-subtle);
   border-radius: 0 0 20px 20px;
+}
+
+.driveButtonWrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
 }
 
 .driveButton {
@@ -623,7 +629,7 @@
 }
 
 /* Button Hover: Sparrow does a joyful bounce while perched */
-.driveButton:hover .perchedIdle {
+.driveButtonWrap:hover .perchedIdle {
   animation: sparrowHoverBounce 0.38s ease-in-out infinite alternate;
 }
 
@@ -740,21 +746,11 @@
 
 @media (max-width: 480px) {
   .section {
-    padding: 0 34px;
-  }
-
-  .rollerLeft {
-    left: -30px;
-  }
-
-  .rollerRight {
-    right: -30px;
+    padding: 0 16px;
   }
 
   .animalRoller {
-    width: 24px;
-    height: 24px;
-    margin-top: -12px;
+    display: none;
   }
 
   .itemContent {
@@ -778,6 +774,10 @@
     padding: 12px 14px;
   }
 
+  .driveButtonWrap {
+    width: 100%;
+  }
+
   .driveButton {
     width: 100%;
     justify-content: center;
@@ -798,6 +798,22 @@
   .driveArrow {
     flex: none;
   }
+}
+
+/* Reduced motion: every row stays immediately visible and decorative movers hide cleanly */
+:global(html[data-motion="reduced"]) .initialHidden .itemContent,
+:global(html[data-motion="reduced"]) .animateFromLeft .itemContent,
+:global(html[data-motion="reduced"]) .animateFromRight .itemContent,
+:global(html[data-motion="reduced"]) .animateExitLeft .itemContent,
+:global(html[data-motion="reduced"]) .animateExitRight .itemContent {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+:global(html[data-motion="reduced"]) .animalRoller,
+:global(html[data-motion="reduced"]) .sparrowPerch {
+  display: none !important;
 }
 
 /* Comfortable touch targets for inline links on touch screens */

@@ -24,6 +24,8 @@ export interface Project {
   category: ProjectCategory;
   tags: string[];
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   videoUrl?: string;
   highlights?: string[];
   githubUrl?: string;
@@ -92,6 +94,8 @@ export interface ResearchEntry {
   link?: string;
   actionLabel?: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   videoUrl?: string;
   videoCaption?: string;
   videoPoster?: string;

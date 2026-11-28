@@ -57,7 +57,7 @@ export function Footer() {
               <img src={assetUrl('logo.svg')} alt="" aria-hidden="true" width={48} height={27} className={styles.logoImg} />
             </a>
             <div className={styles.brandText}>
-              <h3 className={styles.brandName}>Dhiraj Rajput</h3>
+              <p className={styles.brandName}>Dhiraj Rajput</p>
               <p className={styles.brandRole}>Cybersecurity &amp; Full-Stack Engineer</p>
             </div>
           </div>
@@ -74,7 +74,7 @@ export function Footer() {
 
         {/* Quick Navigation Column */}
         <div className={styles.navCol}>
-          <h4 className={styles.colTitle}>Navigation</h4>
+          <h2 className={styles.colTitle}>Navigation</h2>
           <ul className={styles.linkList} role="list">
             {navLinks.map((link) => (
               <li key={link.label}>
@@ -92,7 +92,7 @@ export function Footer() {
 
         {/* Key Works & Research Column */}
         <div className={styles.worksCol}>
-          <h4 className={styles.colTitle}>Featured Research</h4>
+          <h2 className={styles.colTitle}>Featured Research</h2>
           <ul className={styles.linkList} role="list">
             <li>
               <a
@@ -149,7 +149,7 @@ export function Footer() {
 
         {/* Connect Column */}
         <div className={styles.connectCol}>
-          <h4 className={styles.colTitle}>Connect</h4>
+          <h2 className={styles.colTitle}>Connect</h2>
           <ul className={styles.linkList} role="list">
             <li>
               <a

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { contactInfo, contactDetailsList } from '../../data/contact';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './ContactSection.module.css';
 
 const LINK_TARGET_INDICES: number[] = (() => {
@@ -15,13 +16,16 @@ const TOTAL_TOUR_TARGETS = 1 + contactDetailsList.filter((d) => Boolean(d.href))
  * hand cursor that guides and clicks through each contact channel continuously!
  */
 export function ContactSection() {
+  const reduced = useMotionReduced();
   const sectionRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const ctaBtnRef = useRef<HTMLAnchorElement>(null);
   const detailLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [activeTargetIdx, setActiveTargetIdx] = useState<number>(0);
   const [isClicking, setIsClicking] = useState<boolean>(false);
+  const [copied, setCopied] = useState<boolean>(false);
   const [handPos, setHandPos] = useState<{ x: number; y: number; visible: boolean }>({
     x: 24,
     y: 160,
@@ -29,6 +33,29 @@ export function ContactSection() {
   });
   const [isUserHovering, setIsUserHovering] = useState<boolean>(false);
   const [isInView, setIsInView] = useState<boolean>(false);
+
+  const handleCopyEmail = useCallback(() => {
+    const email = contactInfo.email.address;
+    const markCopied = () => {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(email).then(markCopied, () => {
+        // Fallback if clipboard permission denied
+        markCopied();
+      });
+    } else {
+      markCopied();
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Run the guided hand tour only while the section is on screen (all devices).
   useEffect(() => {
@@ -70,10 +97,11 @@ export function ContactSection() {
     });
   }, [activeTargetIdx]);
 
-  // Automated Tour Orchestration: Starts immediately when the div is loaded and loops continuously
+  // Automated Tour Orchestration: pauses immediately when hovered, off-screen, or Animations: off
   useEffect(() => {
-    if (isUserHovering || !isInView) {
+    if (reduced || isUserHovering || !isInView) {
       const hideTimer = setTimeout(() => {
+        setIsClicking(false);
         setHandPos((prev) => ({ ...prev, visible: false }));
       }, 0);
       return () => clearTimeout(hideTimer);
@@ -107,7 +135,7 @@ export function ContactSection() {
       clearTimeout(releaseTimer);
       clearTimeout(nextTimer);
     };
-  }, [activeTargetIdx, isUserHovering, isInView, updateHandToCurrentTarget]);
+  }, [activeTargetIdx, isUserHovering, isInView, reduced, updateHandToCurrentTarget]);
 
   // Keep hand aligned on window resize
   useEffect(() => {
@@ -129,7 +157,7 @@ export function ContactSection() {
           className={styles.handWrapper}
           style={{
             transform: `translate3d(${handPos.x}px, ${handPos.y}px, 0)`,
-            opacity: handPos.visible && !isUserHovering ? 1 : 0,
+            opacity: !reduced && handPos.visible && !isUserHovering ? 1 : 0,
           }}
           aria-hidden="true"
         >
@@ -209,16 +237,26 @@ export function ContactSection() {
             Reach out - I reply within 24 hours.
           </p>
 
-          <a
-            ref={ctaBtnRef}
-            href={contactInfo.email.href}
-            className={`${styles.ctaBtn} ${
-              !isUserHovering && activeTargetIdx === 0 && isClicking ? styles.handClickedBtn : ''
-            }`}
-            aria-label="Send me an email"
-          >
-            Send me an Email →
-          </a>
+          <div className={styles.ctaGroup}>
+            <a
+              ref={ctaBtnRef}
+              href={contactInfo.email.href}
+              className={`${styles.ctaBtn} ${
+                !reduced && !isUserHovering && activeTargetIdx === 0 && isClicking ? styles.handClickedBtn : ''
+              }`}
+              aria-label="Send me an email"
+            >
+              Send me an Email →
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className={styles.copyBtn}
+              aria-label="Copy email address to clipboard"
+            >
+              {copied ? 'Email Copied ✓' : 'Copy Email'}
+            </button>
+          </div>
         </div>
 
         <div className={styles.right}>
@@ -226,7 +264,7 @@ export function ContactSection() {
             {contactDetailsList.map((d, index) => {
               const targetIdxForRow = LINK_TARGET_INDICES[index];
               const isTargeted =
-                !isUserHovering && targetIdxForRow !== -1 && activeTargetIdx === targetIdxForRow;
+                !reduced && !isUserHovering && targetIdxForRow !== -1 && activeTargetIdx === targetIdxForRow;
               const isThisClicked = isTargeted && isClicking;
 
               return (

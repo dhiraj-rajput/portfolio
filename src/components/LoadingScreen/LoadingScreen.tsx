@@ -6,13 +6,13 @@ import styles from './LoadingScreen.module.css';
 type Phase = 'flip' | 'grow' | 'done';
 
 /** Time the logo spends flipping before it starts to grow (ms). */
-const FLIP_MS = 1500;
+const FLIP_MS = 850;
 /** Time the logo/disc takes to fill the screen (ms) - keep in sync with CSS. */
-const GROW_MS = 800;
+const GROW_MS = 500;
 /** Final overlay fade after the screen is flooded - keep in sync with CSS. */
-const FADE_MS = 300;
+const FADE_MS = 220;
 /** Safety cap so a slow font request can never block the page. */
-const FONT_WAIT_MAX_MS = 2500;
+const FONT_WAIT_MAX_MS = 1000;
 
 /**
  * Logo intro:

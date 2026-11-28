@@ -89,11 +89,7 @@ bun run lint
 
 ## License
 
-© 2026 Dhiraj Rajput. All rights reserved.
-
-## License
-
-This repository is **dual-licensed**:
+This repository is **dual-licensed** (© 2026 Dhiraj Rajput):
 
 - **Code & template structure: MIT.** Fork it and use it as the starting point for your own portfolio.
 - **Personal content: All Rights Reserved.** My text, photos, logo, resume, video and identity (`src/data/`, `public/`, `index.html` copy) may not be copied or reused. Replace them with your own.

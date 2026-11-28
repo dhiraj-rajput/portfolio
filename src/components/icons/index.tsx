@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-/** Diagonal arrow used on the primary "Projetos" button */
+/** Diagonal arrow used on the primary "Explore Projects" button */
 export function ArrowUpRightIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>

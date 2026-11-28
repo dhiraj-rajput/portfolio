@@ -219,6 +219,13 @@
   transform: translateY(-2px);
 }
 
+.bottomActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Tablet & Medium Screens (<= 1024px) */
 @media (max-width: 1024px) {
   .container {
@@ -344,11 +351,4 @@
     font-size: 13px;
     white-space: nowrap;
   }
-}
-
-.bottomActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
 }

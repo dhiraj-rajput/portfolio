@@ -22,7 +22,7 @@ const TECH_STACK = [
   { id: 'react', name: 'React' },
   { id: 'nextjs', name: 'Next.js', darkInvert: true },
   { id: 'tailwind', name: 'Tailwind CSS' },
-  { id: 'django', name: 'Django' },
+  { id: 'django', name: 'Django', darkInvert: true },
   { id: 'flask', name: 'Flask', darkInvert: true },
   { id: 'express', name: 'Express.js', darkInvert: true },
   { id: 'spring', name: 'Spring Boot' },
@@ -49,7 +49,7 @@ const TECH_STACK = [
 export function MarqueeDemo() {
   return (
     <div className={styles.marqueeContainer}>
-      <Marquee repeat={3} pauseOnHover={false} duration="65s">
+      <Marquee repeat={3} pauseOnHover duration="65s">
         {TECH_STACK.map((tech) => (
           <div key={tech.id} className={styles.itemWrapper}>
             <div className={styles.techCard}>
@@ -57,9 +57,10 @@ export function MarqueeDemo() {
                 src={assetUrl(`tech/${tech.id}.svg`)}
                 alt={`${tech.name} logo`}
                 className={`${styles.techLogo} ${tech.darkInvert ? styles.darkInvert : ''}`}
+                data-keep-filter={tech.darkInvert ? '1' : undefined}
                 width={28}
                 height={28}
-                loading="lazy"
+                decoding="async"
               />
               <span className={styles.techName}>{tech.name}</span>
             </div>

@@ -39,6 +39,7 @@ function buildHeaders(corsOrigin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
   };
   if (corsOrigin) {
@@ -175,11 +176,12 @@ async function handleToggleLike(
       .bind(pieceId, clientId, deviceHash)
       .run();
 
-    if ((delResult.meta.changes ?? 0) > 0) {
+    const deletedCount = delResult.meta.changes ?? 0;
+    if (deletedCount > 0) {
       await env.DB.prepare(
-        'UPDATE art_counts SET likes = MAX(0, likes - 1) WHERE piece_id = ?',
+        'UPDATE art_counts SET likes = MAX(0, likes - ?) WHERE piece_id = ?',
       )
-        .bind(pieceId)
+        .bind(deletedCount, pieceId)
         .run();
     }
 
@@ -264,8 +266,8 @@ export default {
 
       return jsonResponse({ error: 'Not found' }, 404, corsOrigin);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Internal server error';
-      return jsonResponse({ error: message }, 500, corsOrigin);
+      console.error('[portfolio-art-likes] unhandled error:', err);
+      return jsonResponse({ error: 'Internal server error' }, 500, corsOrigin);
     }
   },
 };

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { researchEntries } from '../../data/research';
 import { assetUrl } from '../../utils/assets';
 import { usePerfTier } from '../../hooks/usePerformanceTier';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { ParticleLayer, type MinecraftParticle, type ParticleHandle } from './ParticleLayer';
 import { AutoPlayResearchVideo } from './AutoPlayResearchVideo';
 import styles from './ResearchSection.module.css';
@@ -22,6 +23,7 @@ const WATER_COLORS = ['#38bdf8', '#0284c7', '#bae6fd', '#0ea5e9', '#ffffff', '#7
  */
 export function ResearchSection() {
   const perfTier = usePerfTier();
+  const reduced = useMotionReduced();
   const spawnMs = perfTier === 'low' ? 560 : 280;
   const sectionRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -29,6 +31,7 @@ export function ResearchSection() {
   const streamRef = useRef<HTMLDivElement>(null);
   const baseTrackRef = useRef<HTMLDivElement>(null);
   const dropletRef = useRef<HTMLDivElement>(null);
+  const dotElsRef = useRef<HTMLElement[]>([]);
 
   const currentProgressRef = useRef<number>(0);
   const maxTargetRef = useRef<number>(0);
@@ -93,9 +96,10 @@ export function ResearchSection() {
     particlesRef.current?.add(burst, 14);
   };
 
-  // 120fps GPU-Accelerated Viscous Fluid Engine
+  // 120fps GPU-Accelerated Viscous Fluid Engine (runs ONLY while section is near viewport and motion is ON)
   useEffect(() => {
-    let animId: number;
+    let animId: number | null = null;
+    let nearView = false;
 
     const measureLayout = () => {
       const el = timelineRef.current;
@@ -105,17 +109,19 @@ export function ResearchSection() {
       const spines = el.querySelectorAll<HTMLElement>(`.${styles.spine}`);
       if (spines.length === 0) return;
 
+      dotElsRef.current = Array.from(el.querySelectorAll<HTMLElement>(`.${styles.spineDot}`));
+
       const firstSpine = spines[0];
       const articles = el.querySelectorAll<HTMLElement>(`.${styles.entry}`);
       const lastEntry = articles[articles.length - 1];
       const lastCard = lastEntry?.querySelector<HTMLElement>(`.${styles.card}`);
 
       const firstSpineRect = firstSpine.getBoundingClientRect();
-      // Center of dot is 29px from top of spine (22px padding + 7px half-dot)
-      const startY = firstSpineRect.top + 29 - timelineRect.top;
+      const firstDot = dotElsRef.current[0];
+      const dotHalf = firstDot ? firstDot.offsetHeight / 2 : 7;
+      const startY = firstSpineRect.top + 22 + dotHalf - timelineRect.top;
       startOffsetRef.current = startY;
 
-      // The true bottom of the last card or last entry
       const lastCardTarget = lastCard || lastEntry;
       const lastCardRect = lastCardTarget.getBoundingClientRect();
       const endY = lastCardRect.bottom - timelineRect.top;
@@ -123,16 +129,14 @@ export function ResearchSection() {
       const span = Math.max(endY - startY, 150);
       spanRef.current = span;
 
-      // Track absolute positions of all dots along the span
       const dotYs: number[] = [];
       spines.forEach((spine) => {
         const spineRect = spine.getBoundingClientRect();
-        const dotCenter = spineRect.top + 29 - timelineRect.top;
+        const dotCenter = spineRect.top + 22 + dotHalf - timelineRect.top;
         dotYs.push(dotCenter - startY);
       });
       dotPositionsRef.current = dotYs;
 
-      // Position and dimension the continuous spine track
       if (trackRef.current) {
         trackRef.current.style.top = `${startY}px`;
         trackRef.current.style.height = `${span}px`;
@@ -141,7 +145,6 @@ export function ResearchSection() {
 
     measureLayout();
 
-    // ResizeObserver dynamically catches image/video loading & responsive height changes
     const resizeObserver = new ResizeObserver(() => {
       measureLayout();
     });
@@ -149,12 +152,17 @@ export function ResearchSection() {
       resizeObserver.observe(timelineRef.current);
     }
 
-    // Backup re-measures after media hydration
     const timer1 = setTimeout(measureLayout, 300);
     const timer2 = setTimeout(measureLayout, 900);
-    const timer3 = setTimeout(measureLayout, 2000);
 
-    const resetAnimation = (el: HTMLElement | null) => {
+    const stopLoop = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+    };
+
+    const resetAnimation = () => {
       maxTargetRef.current = 0;
       currentProgressRef.current = 0;
       absorbedCountRef.current = 0;
@@ -164,39 +172,32 @@ export function ResearchSection() {
       if (dropletRef.current) {
         dropletRef.current.style.transform = 'translate3d(-50%, 0, 0) scale(1)';
       }
-      if (el) {
-        const dots = el.querySelectorAll<HTMLElement>(`.${styles.spineDot}`);
-        dots.forEach((dot) => {
-          dot.classList.remove(styles.spineDotIgnited);
-        });
-      }
+      dotElsRef.current.forEach((dot) => {
+        dot.classList.remove(styles.spineDotIgnited);
+      });
       particlesRef.current?.clear();
     };
 
-    const resetDots = (el: HTMLElement | null) => {
-      if (el) {
-        const dots = el.querySelectorAll<HTMLElement>(`.${styles.spineDot}`);
-        dots.forEach((dot) => {
-          dot.classList.remove(styles.spineDotIgnited);
-        });
-      }
+    const resetDots = () => {
+      dotElsRef.current.forEach((dot) => {
+        dot.classList.remove(styles.spineDotIgnited);
+      });
     };
 
-    // Continuous 120fps RAF loop: Synchronously samples scroll & computes viscous fluid LERP
-    // Cheap "is the section anywhere near the viewport" flag so the loop does
-    // zero layout reads while the section is far away (animations stay as-is).
-    let nearView = true;
-    const nearObserver = new IntersectionObserver(
-      ([entry]) => {
-        nearView = entry.isIntersecting;
-      },
-      { rootMargin: '200px 0px 200px 0px' },
-    );
-    if (sectionRef.current) nearObserver.observe(sectionRef.current);
+    if (reduced) {
+      resetAnimation();
+      window.addEventListener('resize', measureLayout);
+      return () => {
+        window.removeEventListener('resize', measureLayout);
+        resizeObserver.disconnect();
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+      };
+    }
 
     const fluidLoop = () => {
+      animId = null;
       if (!nearView && !wasInViewRef.current) {
-        animId = requestAnimationFrame(fluidLoop);
         return;
       }
       const sectionEl = sectionRef.current;
@@ -216,33 +217,29 @@ export function ResearchSection() {
 
         const sRect = sectionEl.getBoundingClientRect();
         const windowH = window.innerHeight;
-
-        // Check if section is currently within the viewport (with comfortable threshold)
         const isInView = sRect.bottom > 40 && sRect.top < windowH - 40;
 
         if (!isInView) {
-          // Out of bounds! Reset everything once out of bounds so next entry starts afresh
           if (wasInViewRef.current) {
             wasInViewRef.current = false;
-            resetAnimation(el);
+            resetAnimation();
           }
-          animId = requestAnimationFrame(fluidLoop);
+          if (nearView) {
+            animId = requestAnimationFrame(fluidLoop);
+          }
           return;
         }
 
-        // Just entered view from out of bounds:
         if (!wasInViewRef.current) {
           wasInViewRef.current = true;
           currentProgressRef.current = 0;
           absorbedCountRef.current = 0;
-          resetDots(el);
+          resetDots();
 
-          // If coming from DOWN to UP (user scrolling UP or entered from below the section):
           if (scrollDirRef.current === 'up' || sRect.top < 0) {
             entryModeRef.current = 'fall-to-last';
-            maxTargetRef.current = 1.0; // trigger fall to the bottom of the last card!
+            maxTargetRef.current = 1.0;
           } else {
-            // Coming from TOP to DOWN (user scrolling DOWN):
             entryModeRef.current = 'flow-with-scroll';
             maxTargetRef.current = 0;
           }
@@ -253,19 +250,15 @@ export function ResearchSection() {
         const firstDotScreenY = el.getBoundingClientRect().top + startY;
         const viewportReadingY = windowH * 0.68;
 
-        // Progress computation:
         if (entryModeRef.current === 'fall-to-last') {
-          // Automatic viscous fluid falling animation down to the last card!
           const remaining = 1.0 - currentProgressRef.current;
           if (remaining > 0.0005) {
-            // Silky fluid falling physics: viscous flow down the track
             const step = Math.max(remaining * 0.038, 0.0035);
             currentProgressRef.current = Math.min(currentProgressRef.current + step, 1.0);
           } else {
             currentProgressRef.current = 1.0;
           }
         } else {
-          // 'flow-with-scroll' mode (coming from top to down):
           const scrolled = viewportReadingY - firstDotScreenY;
           const rawProgress = Math.min(Math.max(scrolled / span, 0), 1);
           if (rawProgress > maxTargetRef.current) {
@@ -285,10 +278,8 @@ export function ResearchSection() {
         const progress = currentProgressRef.current;
         const currentDropY = progress * span;
 
-        // 1. GPU Composite Transform for Stream (scaleY - zero layout reflow!)
         stream.style.transform = `scaleY(${progress})`;
 
-        // 2. Calculate Dot Absorption & Droplet Merging Size
         const dotYs = dotPositionsRef.current;
         let absorbed = 0;
         let recentMergeBoost = 0;
@@ -306,22 +297,20 @@ export function ResearchSection() {
           }
         });
 
-        // Did we just absorb a new dot? Trigger Minecraft burst!
         if (absorbed > absorbedCountRef.current) {
           triggerMergeBurst(absorbed - 1);
         }
         absorbedCountRef.current = absorbed;
 
-        const baseScale =
-          1.0 + (absorbed === 1 ? 0.35 : absorbed === 2 ? 0.75 : absorbed >= 3 ? 1.2 : 0);
-        const totalDropletScale = baseScale + recentMergeBoost;
+        const isCompact = window.innerWidth <= 640;
+        const baseScale = isCompact
+          ? 1.0 + (absorbed === 1 ? 0.15 : absorbed === 2 ? 0.3 : absorbed >= 3 ? 0.45 : 0)
+          : 1.0 + (absorbed === 1 ? 0.35 : absorbed === 2 ? 0.75 : absorbed >= 3 ? 1.2 : 0);
+        const totalDropletScale = baseScale + (isCompact ? recentMergeBoost * 0.45 : recentMergeBoost);
 
-        // 3. GPU Composite Transform for Droplet (translate3d + scale - 120fps smooth!)
         droplet.style.transform = `translate3d(-50%, ${currentDropY}px, 0) scale(${totalDropletScale})`;
 
-        // 4. Mark absorbed / ignited dots
-        const dots = el.querySelectorAll<HTMLElement>(`.${styles.spineDot}`);
-        dots.forEach((dot, idx) => {
+        dotElsRef.current.forEach((dot, idx) => {
           const dotY = dotYs[idx] ?? 0;
           if (currentDropY >= dotY - 6) {
             dot.classList.add(styles.spineDotIgnited);
@@ -329,12 +318,32 @@ export function ResearchSection() {
         });
       }
 
-      animId = requestAnimationFrame(fluidLoop);
+      if (nearView || wasInViewRef.current) {
+        animId = requestAnimationFrame(fluidLoop);
+      }
     };
+
+    const startLoop = () => {
+      if (animId === null) {
+        animId = requestAnimationFrame(fluidLoop);
+      }
+    };
+
+    const nearObserver = new IntersectionObserver(
+      ([entry]) => {
+        nearView = entry.isIntersecting;
+        if (nearView) {
+          startLoop();
+        } else if (!wasInViewRef.current) {
+          stopLoop();
+        }
+      },
+      { rootMargin: '200px 0px 200px 0px' },
+    );
+    if (sectionRef.current) nearObserver.observe(sectionRef.current);
 
     window.addEventListener('resize', measureLayout);
     window.addEventListener('load', measureLayout);
-    animId = requestAnimationFrame(fluidLoop);
 
     return () => {
       window.removeEventListener('resize', measureLayout);
@@ -343,20 +352,21 @@ export function ResearchSection() {
       nearObserver.disconnect();
       clearTimeout(timer1);
       clearTimeout(timer2);
-      clearTimeout(timer3);
-      cancelAnimationFrame(animId);
+      stopLoop();
     };
-  }, []);
+  }, [reduced]);
 
-  // Minecraft Particle Spawner (crisp pixel cubes popping out of the drop whenever section is in view)
+  // Minecraft Particle Spawner (pauses immediately when off-screen or Animations: off)
   useEffect(() => {
+    if (reduced) {
+      particlesRef.current?.clear();
+      return;
+    }
     let nextId = 0;
     const interval = setInterval(() => {
-      // Spawn particles whenever the section is in view
       if (!wasInViewRef.current) return;
 
       const palette = isLightModeRef.current ? WATER_COLORS : LAVA_COLORS;
-      // Emit more sparks when bigger (absorbed more dots)
       const count = 1 + (Math.random() < 0.25 + absorbedCountRef.current * 0.15 ? 1 : 0);
 
       const newParticles: MinecraftParticle[] = [];
@@ -374,7 +384,7 @@ export function ResearchSection() {
     }, spawnMs);
 
     return () => clearInterval(interval);
-  }, [isLightMode, spawnMs]);
+  }, [spawnMs, reduced]);
 
   return (
     <section id="research" ref={sectionRef} className={styles.section} aria-label="Research and Innovation">
@@ -485,8 +495,11 @@ export function ResearchSection() {
                   <img
                     src={assetUrl(entry.image)}
                     alt={`${entry.title} Preview`}
+                    width={entry.imageWidth}
+                    height={entry.imageHeight}
                     className={styles.mediaImg}
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
               ) : null}

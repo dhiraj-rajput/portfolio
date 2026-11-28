@@ -315,27 +315,21 @@
     font-size: 26px;
   }
 
-  .isStacked .card0 {
-    transform: translateY(var(--fan-y)) rotate(var(--fan-rotate)) scale(0.94);
-  }
-
-  .isStacked .card1 {
-    transform: translateY(calc(-100% - 16px + var(--fan-y))) rotate(var(--fan-rotate)) scale(0.96);
-  }
-
-  .isStacked .card2 {
-    transform: translateY(calc(-200% - 32px + var(--fan-y))) rotate(var(--fan-rotate)) scale(0.97);
-  }
-
-  .isStacked .card3 {
-    transform: translateY(calc(-300% - 48px + var(--fan-y))) rotate(var(--fan-rotate)) scale(0.98);
-  }
-
-  .isStacked .card4 {
-    transform: translateY(calc(-400% - 64px + var(--fan-y))) rotate(var(--fan-rotate)) scale(0.99);
-  }
-
+  /* Mobile: subtle non-overlapping entrance (no -500% vertical pile-up on variable-height cards) */
+  .isStacked .card0,
+  .isStacked .card1,
+  .isStacked .card2,
+  .isStacked .card3,
+  .isStacked .card4,
   .isStacked .card5 {
-    transform: translateY(calc(-500% - 80px + var(--fan-y))) rotate(var(--fan-rotate)) scale(1.0);
+    transform: translateY(14px) scale(0.98);
+    box-shadow: var(--card-shadow);
+    transition-delay: 0ms;
   }
+}
+
+:global(html[data-motion="reduced"]) .isStacked .card {
+  transform: none !important;
+  transition: none !important;
+  box-shadow: var(--card-shadow);
 }

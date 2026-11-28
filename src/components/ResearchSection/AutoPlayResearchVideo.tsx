@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './ResearchSection.module.css';
 
 /**
  * Auto-playing Video with Intersection Observer:
- * Automatically plays muted when scrolled into view, pauses when out of view,
- * with full controls available for unmute/scrubbing.
+ * Loads and plays muted only when scrolled near/into view, pauses when out of view
+ * or when Animations: off is toggled.
  */
 export function AutoPlayResearchVideo({
   src,
@@ -15,11 +16,17 @@ export function AutoPlayResearchVideo({
   poster?: string;
   caption?: string;
 }) {
+  const reduced = useMotionReduced();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    if (reduced) {
+      video.pause();
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -32,13 +39,13 @@ export function AutoPlayResearchVideo({
         });
       },
       {
-        threshold: 0.2,
+        threshold: 0.25,
       }
     );
 
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [reduced]);
 
   return (
     <div className={styles.mediaWrap} onContextMenu={(e) => e.preventDefault()}>
@@ -53,7 +60,8 @@ export function AutoPlayResearchVideo({
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
-        preload="metadata"
+        preload="none"
+        aria-label={caption || 'Research demonstration video'}
         className={styles.mediaVideo}
       />
       {caption && <span className={styles.mediaCaption}>{caption}</span>}

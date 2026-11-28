@@ -1,22 +1,28 @@
 import { useRef, useEffect } from 'react';
 import { hobbies, type HobbyItem } from '../../data/hobbies';
+import { useMotionReduced } from '../../hooks/useMotionReduced';
 import { CinemaIcon, TechCpuIcon, BookPagesIcon, GamepadIcon, BallIcon, MedalIcon } from './HobbyIcons';
 import styles from './BeyondSection.module.css';
 
 /**
  * Interactive 3D Tilt Card with zero-rerender 120fps direct DOM cursor spotlight & hover micro-interactions
  */
-function InteractiveHobbyCard({ hobby }: { hobby: HobbyItem }) {
+function InteractiveHobbyCard({ hobby, reduced }: { hobby: HobbyItem; reduced: boolean }) {
   const cardRef = useRef<HTMLElement>(null);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (reduced && cardRef.current) {
+      cardRef.current.style.transform = '';
+    }
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [reduced]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (reduced) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -51,7 +57,7 @@ function InteractiveHobbyCard({ hobby }: { hobby: HobbyItem }) {
     }
   };
 
-  const isActive = true;
+  const isActive = !reduced;
 
   return (
     <article
@@ -99,6 +105,7 @@ function InteractiveHobbyCard({ hobby }: { hobby: HobbyItem }) {
  * reflecting personal disciplines and passions outside of pure code.
  */
 export function BeyondSection() {
+  const reduced = useMotionReduced();
   return (
     <section id="beyond" className={styles.section} aria-label="Beyond Engineering">
       <header className={styles.header}>
@@ -110,7 +117,7 @@ export function BeyondSection() {
 
       <div className={styles.grid}>
         {hobbies.map((hobby) => (
-          <InteractiveHobbyCard key={hobby.id} hobby={hobby} />
+          <InteractiveHobbyCard key={hobby.id} hobby={hobby} reduced={reduced} />
         ))}
       </div>
     </section>
