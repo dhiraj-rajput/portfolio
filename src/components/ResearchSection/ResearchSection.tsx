@@ -304,9 +304,9 @@ export function ResearchSection() {
 
         const isCompact = window.innerWidth <= 640;
         const baseScale = isCompact
-          ? 1.0 + (absorbed === 1 ? 0.15 : absorbed === 2 ? 0.3 : absorbed >= 3 ? 0.45 : 0)
+          ? 1.0 + (absorbed === 1 ? 0.06 : absorbed === 2 ? 0.12 : absorbed >= 3 ? 0.18 : 0)
           : 1.0 + (absorbed === 1 ? 0.35 : absorbed === 2 ? 0.75 : absorbed >= 3 ? 1.2 : 0);
-        const totalDropletScale = baseScale + (isCompact ? recentMergeBoost * 0.45 : recentMergeBoost);
+        const totalDropletScale = baseScale + (isCompact ? recentMergeBoost * 0.2 : recentMergeBoost);
 
         droplet.style.transform = `translate3d(-50%, ${currentDropY}px, 0) scale(${totalDropletScale})`;
 

@@ -30,6 +30,7 @@ export function Navbar() {
 
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<boolean>(true);
 
   // Active section tracking: section offsets are cached (no layout reads while scrolling)
   useEffect(() => {
@@ -81,19 +82,36 @@ export function Navbar() {
     };
   }, []);
 
+  // Auto-close the mobile drawer if viewport resizes across the desktop breakpoint
+  useEffect(() => {
+    if (!mobileMenuOpen || typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1181px)');
+    const onMatch = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        restoreFocusRef.current = false;
+        setMobileMenuOpen(false);
+      }
+    };
+    mq.addEventListener('change', onMatch);
+    return () => mq.removeEventListener('change', onMatch);
+  }, [mobileMenuOpen]);
+
   // Lock page scroll while the mobile drawer is open
   useScrollLock(mobileMenuOpen);
 
-  // Drawer: Escape closes, Tab is trapped inside, focus moves in on open and back to the toggle on close
+  // Drawer: Escape closes, Tab is trapped across drawer + Close toggle button
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    restoreFocusRef.current = true;
     const drawer = drawerRef.current;
     const toggle = hamburgerRef.current;
-    const focusables = () =>
-      Array.from(
+    const focusables = () => {
+      const inner = Array.from(
         drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [],
       );
-    focusables()[0]?.focus();
+      return toggle ? [toggle, ...inner] : inner;
+    };
+    drawer?.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -116,7 +134,9 @@ export function Navbar() {
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      toggle?.focus();
+      if (restoreFocusRef.current) {
+        toggle?.focus({ preventScroll: true });
+      }
     };
   }, [mobileMenuOpen]);
 
@@ -125,13 +145,26 @@ export function Navbar() {
       e.preventDefault();
       const targetId = href.slice(1);
       setActiveSection(targetId);
-      setMobileMenuOpen(false);
-
-      if (targetId === 'home') {
-        flutterScrollTo(0);
-        return;
+      const wasOpen = mobileMenuOpen;
+      if (wasOpen) {
+        restoreFocusRef.current = false;
+        setMobileMenuOpen(false);
       }
-      flutterScrollTo(targetId);
+
+      const runScroll = () => {
+        if (targetId === 'home') {
+          flutterScrollTo(0);
+          return;
+        }
+        flutterScrollTo(targetId);
+      };
+
+      // Defer one frame when closing drawer so useScrollLock unlocks overflow first
+      if (wasOpen) {
+        requestAnimationFrame(runScroll);
+      } else {
+        runScroll();
+      }
     }
   };
 
@@ -265,6 +298,7 @@ export function Navbar() {
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href)}
                     className={`${styles.mobileNavLink} ${isActive ? styles.mobileNavLinkActive : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
                   >
                     <span>{link.label}</span>
                     {isActive && <span className={styles.activeDot} />}
@@ -320,7 +354,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <ResumeIcon />
-                  <span>Resume PDF</span>
+                  <span>Resume</span>
                 </a>
               </div>
             </div>

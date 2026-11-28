@@ -53,7 +53,16 @@
   .button {
     width: 44px;
     height: 44px;
-    bottom: 20px;
-    right: 20px;
+    bottom: 14px;
+    right: 12px;
+  }
+
+  .visible {
+    opacity: 0.88;
+  }
+
+  .visible:hover,
+  .visible:focus-visible {
+    opacity: 1;
   }
 }

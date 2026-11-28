@@ -55,13 +55,27 @@
   transition: filter 0.2s ease;
 }
 
-/* In dark theme, invert black/dark monochrome logos so they appear crisp white */
+/* In dark theme, invert dark monochrome logos so they appear crisp white */
 :root:not([data-theme="light"]) .darkInvert,
 [data-theme="dark"] .darkInvert {
   filter: brightness(0) invert(1);
 }
 
-[data-theme="light"] .darkInvert {
+/* Pure invert keeps crisp cutout strokes on solid-black icons like Next.js */
+:root:not([data-theme="light"]) .darkPureInvert,
+[data-theme="dark"] .darkPureInvert {
+  filter: invert(1) contrast(1.15);
+}
+
+/* Hue-preserving invert flips dark wordmarks (#252f3e) to crisp white while keeping orange accents (AWS smile) */
+:root:not([data-theme="light"]) .darkHueInvert,
+[data-theme="dark"] .darkHueInvert {
+  filter: invert(1) hue-rotate(180deg) brightness(1.15);
+}
+
+[data-theme="light"] .darkInvert,
+[data-theme="light"] .darkPureInvert,
+[data-theme="light"] .darkHueInvert {
   filter: none;
 }
 

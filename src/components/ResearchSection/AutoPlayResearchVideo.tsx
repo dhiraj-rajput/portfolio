@@ -47,11 +47,13 @@ export function AutoPlayResearchVideo({
     return () => observer.disconnect();
   }, [reduced]);
 
+  const videoSrc = poster || src.includes('#') ? src : `${src}#t=0.5`;
+
   return (
     <div className={styles.mediaWrap} onContextMenu={(e) => e.preventDefault()}>
       <video
         ref={videoRef}
-        src={src}
+        src={videoSrc}
         poster={poster}
         muted
         playsInline
@@ -60,7 +62,7 @@ export function AutoPlayResearchVideo({
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
-        preload="none"
+        preload="metadata"
         aria-label={caption || 'Research demonstration video'}
         className={styles.mediaVideo}
       />

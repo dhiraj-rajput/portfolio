@@ -127,3 +127,15 @@
     width: 100%;
   }
 }
+
+@media (max-width: 420px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions > a,
+  .actions > button {
+    width: 100%;
+    max-width: 260px;
+  }
+}

@@ -427,21 +427,27 @@
 /* Responsive */
 @media (max-width: 640px) {
   .spineTrack {
-    left: 10px;
+    left: 7px;
+  }
+
+  .dropletWrapper {
+    width: 14px;
+    height: 19px;
+    margin-top: -9px;
   }
 
   .entry {
-    grid-template-columns: 20px 1fr;
-    gap: 0 10px;
+    grid-template-columns: 14px 1fr;
+    gap: 0 12px;
   }
 
   .spineDot {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
   }
 
   .card {
-    padding: 16px 14px;
+    padding: 14px 12px;
     border-radius: 16px;
     gap: 10px;
   }
@@ -470,7 +476,7 @@
   }
 
   .mediaWrap {
-    padding: 8px;
+    padding: 4px;
     margin: 6px 0;
   }
 

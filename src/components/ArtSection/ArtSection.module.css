@@ -142,6 +142,13 @@
   }
 }
 
+@media (max-width: 360px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
 .item {
   position: relative;
   min-width: 0;
@@ -593,6 +600,10 @@
 
   .lightbox {
     padding-bottom: 72px;
+  }
+
+  .caption {
+    padding: 0 54px;
   }
 }
 

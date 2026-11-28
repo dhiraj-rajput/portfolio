@@ -43,7 +43,7 @@ export function CinemaIcon({ isHovered }: { isHovered: boolean }) {
 export function TechCpuIcon({ isHovered }: { isHovered: boolean }) {
   return (
     <div className={`${styles.techIconWrap} ${isHovered ? styles.techActive : ''}`}>
-      <svg viewBox="0 0 32 32" width="30" height="30" fill="none" className={styles.techSvg}>
+      <svg viewBox="-4 -4 40 40" width="28" height="28" fill="none" className={styles.techSvg}>
         {/* Growing Circuit Wires with glowing current */}
         <g className={styles.circuitWires}>
           <path d="M12 9 L12 2 M12 2 L9 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={styles.wirePath} />
@@ -143,7 +143,7 @@ export function BookPagesIcon({ isHovered }: { isHovered: boolean }) {
 export function GamepadIcon({ isHovered }: { isHovered: boolean }) {
   return (
     <div className={`${styles.gamepadIconWrap} ${isHovered ? styles.gamepadActive : ''}`}>
-      <svg viewBox="0 0 32 26" width="32" height="26" fill="none" className={styles.gamepadSvg}>
+      <svg viewBox="-3 0 38 26" width="30" height="24" fill="none" className={styles.gamepadSvg}>
         {/* Haptic Rumble Pulse Waves */}
         <g className={styles.rumbleWaves}>
           <path d="M1 9 C-1 11 -1 15 1 17" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" className={styles.rumbleLeft} />
@@ -204,7 +204,7 @@ export function GamepadIcon({ isHovered }: { isHovered: boolean }) {
 export function BallIcon({ isHovered }: { isHovered: boolean }) {
   return (
     <div className={`${styles.ballIconWrap} ${isHovered ? styles.ballActive : ''}`}>
-      <svg viewBox="0 0 28 34" width="28" height="34" fill="none" className={styles.ballSvg}>
+      <svg viewBox="-2 -8 32 44" width="24" height="32" fill="none" className={styles.ballSvg}>
         {/* Dynamic Floor Shadow */}
         <ellipse cx="14" cy="31" rx="8" ry="2.2" fill="currentColor" opacity="0.3" className={styles.ballShadow} />
 

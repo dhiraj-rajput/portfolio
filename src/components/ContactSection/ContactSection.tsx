@@ -84,11 +84,13 @@ export function ContactSection() {
     const innerRect = inner.getBoundingClientRect();
     const elRect = currentEl.getBoundingClientRect();
 
-    // Aim fingertip (at offset 13px, 2px) to the action area of the target
+    // Aim fingertip to the trailing right edge of the target so it never obscures text
     const isCta = currentEl === ctaBtnRef.current;
-    const targetX =
-      elRect.left - innerRect.left + (isCta ? 38 : Math.min(elRect.width * 0.45, 60)) - 13;
-    const targetY = elRect.top - innerRect.top + elRect.height / 2 - 4;
+    const rawX = isCta
+      ? elRect.left - innerRect.left + elRect.width - 14
+      : elRect.right - innerRect.left + 2;
+    const targetX = Math.max(8, Math.min(rawX, innerRect.width - 36));
+    const targetY = elRect.top - innerRect.top + elRect.height * 0.65;
 
     setHandPos({
       x: targetX,

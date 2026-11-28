@@ -48,7 +48,7 @@ export const hobbies: HobbyItem[] = [
     title: 'Volleyball',
     description:
       'Regular court sessions focused on fast rallies, positioning, and team communication.',
-    tags: ['Team Sport', 'Athletic Conditioning', 'Coordination'],
+    tags: ['Team Sport', 'Athletic Conditioning', 'Court Positioning', 'Coordination'],
   },
   {
     id: 'h6',
