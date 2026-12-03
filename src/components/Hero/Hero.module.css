@@ -29,6 +29,24 @@
   will-change: opacity, transform;
 }
 
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -140px;
+  left: -200px;
+  width: 560px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--accent-2-rgb, 251, 146, 60), calc(var(--glow-opacity, 0.32) * 0.55)) 0%,
+    rgba(var(--accent-2-rgb, 251, 146, 60), 0.05) 55%,
+    rgba(var(--accent-2-rgb, 251, 146, 60), 0) 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
 :global([data-perf="low"]) .glow {
   animation: none;
   will-change: auto;

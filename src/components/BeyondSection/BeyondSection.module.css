@@ -164,11 +164,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-accent-text, var(--color-accent));
-  background: var(--color-accent-subtle);
+  color: var(--accent-3-text, var(--color-accent-text));
+  background: var(--accent-3-subtle, var(--color-accent-subtle));
   padding: 3px 9px;
   border-radius: 6px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--accent-3-border, var(--border-subtle));
 }
 
 /* Card Body */
@@ -231,9 +231,9 @@
 
 .tag:hover {
   transform: translateY(-2px);
-  color: var(--color-accent-text, var(--color-accent));
-  border-color: var(--color-accent);
-  background: var(--color-accent-subtle);
+  color: var(--accent-2-text, var(--color-accent-text));
+  border-color: var(--accent-2, var(--color-accent));
+  background: var(--accent-2-subtle, var(--color-accent-subtle));
 }
 
 /* ====================================================
@@ -386,7 +386,7 @@
   65% {
     stroke-dashoffset: 0;
     opacity: 1;
-    stroke: #38bdf8;
+    stroke: var(--accent-2, #2dd4bf);
   }
   85% {
     stroke-dashoffset: -24;

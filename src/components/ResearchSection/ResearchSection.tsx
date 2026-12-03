@@ -10,7 +10,7 @@ import { PackedTagList } from '../PackedTagList/PackedTagList';
 import styles from './ResearchSection.module.css';
 
 const LAVA_COLORS = ['#ffd700', '#ff6600', '#ff2200', '#ff8c00', '#ffffff', '#4a1103'];
-const WATER_COLORS = ['#38bdf8', '#0284c7', '#bae6fd', '#0ea5e9', '#ffffff', '#7dd3fc'];
+const WATER_COLORS = ['#0f766e', '#0d9488', '#14b8a6', '#2dd4bf', '#4f46e5', '#99f6e4'];
 
 /**
  * Research & Innovation Section
@@ -452,9 +452,9 @@ export function ResearchSection() {
                   y2="28"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#0284c7" />
-                  <stop offset="55%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#e0f2fe" />
+                  <stop offset="0%" stopColor="#0f766e" />
+                  <stop offset="55%" stopColor="#14b8a6" />
+                  <stop offset="100%" stopColor="#99f6e4" />
                 </linearGradient>
               </defs>
 

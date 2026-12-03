@@ -1,9 +1,18 @@
 :root {
   color-scheme: dark;
-  /* Default: Dark Theme (Obsidian Carbon + Warm Amber Accent) */
+  /*
+   * Dark Theme — 60-30-10 Split-Complementary System:
+   * - 60% Canvas: Obsidian Carbon (#09090b)
+   * - 30% Surfaces: Elevated Carbon (#111114 / #18181c)
+   * - 10% Accent Trio:
+   *     ~6%  Primary:   Warm Amber (#fb923c) — CTAs, active nav, core identity
+   *     ~2.5% Secondary: Luminous Teal (#2dd4bf) — eyebrows, structure, research
+   *     ~1.5% Tertiary:  Soft Indigo (#818cf8 / #a5b4fc) — dates, indices, badges
+   */
   --bg-canvas: #09090b;
   --bg-surface: #111114;
   --bg-surface-elevated: #18181c;
+  --nav-bg: rgba(9, 9, 11, 0.94);
   --border-subtle: #27272c;
   --border-hover: #3f3f48;
 
@@ -11,16 +20,29 @@
   --text-secondary: #b4b4be;
   --text-muted: #8a8a96;
 
-  /*
-   * Perceptually Balanced Dark-Mode Accent (#fb923c - Warm Amber-Tangerine):
-   * - High photopic contrast against #09090b without harsh retinal glare
-   */
+  /* Primary Accent: Warm Amber */
   --color-accent-rgb: 251, 146, 60;
   --color-accent: #fb923c;
   --color-accent-text: #fb923c;
   --color-accent-hover: #ff9f43;
   --color-accent-subtle: rgba(251, 146, 60, 0.12);
   --color-accent-border: rgba(251, 146, 60, 0.28);
+
+  /* Secondary Accent: Luminous Teal */
+  --accent-2-rgb: 45, 212, 191;
+  --accent-2: #2dd4bf;
+  --accent-2-text: #2dd4bf;
+  --accent-2-contrast: #042f2e;
+  --accent-2-subtle: rgba(45, 212, 191, 0.11);
+  --accent-2-border: rgba(45, 212, 191, 0.28);
+
+  /* Tertiary Accent: Soft Indigo */
+  --accent-3-rgb: 129, 140, 248;
+  --accent-3: #818cf8;
+  --accent-3-text: #a5b4fc;
+  --accent-3-contrast: #0f172a;
+  --accent-3-subtle: rgba(129, 140, 248, 0.12);
+  --accent-3-border: rgba(129, 140, 248, 0.28);
 
   --hero-gradient-start: #ffffff;
   --hero-gradient-mid: #f4f4f5;
@@ -30,7 +52,7 @@
   --btn-grad-mid: #fb923c;
   --btn-grad-end: #f2741a;
   --border-strong: #52525c;
-  --color-accent-contrast: #1a0e04; /* dark warm ink on amber: 8.5:1 (white was 2.3:1) */
+  --color-accent-contrast: #1a0e04; /* dark warm ink on amber: 8.4:1 */
   --hero-gradient-end: #fb923c;
   --shadow-rgb: 0, 0, 0;
   --status-green: #22c55e;
@@ -65,40 +87,63 @@
 [data-theme="light"] {
   color-scheme: light;
   /*
-   * Warm-paper light theme (60-30-10): stone canvas (OKLCH L ~0.93, never pure white),
-   * paper surfaces, soft ink text (12.6:1) and a single burnt-orange accent.
+   * Light Theme — 60-30-10 Split-Complementary System:
+   * - 60% Canvas: Warm Alabaster (#f8f7f4)
+   * - 30% Surfaces: Pure White Elevated Cards (#ffffff) + Soft Inset (#f3f1ec)
+   * - 10% Accent Trio (all WCAG AA >= 4.7:1):
+   *     Primary:   Deep Burnt Orange (#c2410c / #b43a0a text)
+   *     Secondary: Deep Teal (#0f766e / #0d9488 accent)
+   *     Tertiary:  Rich Indigo (#4338ca / #4f46e5 accent)
    */
-  --bg-canvas: #ebe7df;
-  --bg-surface: #f4f1ea;
-  --bg-surface-elevated: #e1dcd2;
-  --border-subtle: #cbc4b7;
-  --border-hover: #a39b8c;
-  --border-strong: #8f8878;
+  --bg-canvas: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f3f1ec;
+  --nav-bg: rgba(248, 247, 244, 0.92);
+  --border-subtle: #e5e1d8;
+  --border-hover: #cfc8ba;
+  --border-strong: #a89f91;
 
-  --text-primary: #1f2430;
-  --text-secondary: #3b4252;
-  --text-muted: #575d6b;
+  --text-primary: #18181b;
+  --text-secondary: #44403c;
+  --text-muted: #57534e;
 
+  /* Primary Accent: Deep Burnt Orange */
   --color-accent-rgb: 194, 65, 12;
   --color-accent: #c2410c;
-  --color-accent-text: #a8380a;
+  --color-accent-text: #b43a0a;
   --color-accent-hover: #9a3412;
   --color-accent-contrast: #ffffff;
   --color-accent-subtle: rgba(194, 65, 12, 0.08);
-  --color-accent-border: rgba(168, 56, 10, 0.28);
+  --color-accent-border: rgba(194, 65, 12, 0.26);
 
-  --hero-gradient-start: #1f2430;
-  --hero-gradient-mid: #2a3140;
-  --hero-gradient-end: #a8380a;
-  --shadow-rgb: 74, 56, 36;
+  /* Secondary Accent: Deep Teal */
+  --accent-2-rgb: 13, 148, 136;
+  --accent-2: #0f766e;
+  --accent-2-text: #0f766e;
+  --accent-2-contrast: #ffffff;
+  --accent-2-subtle: rgba(13, 148, 136, 0.09);
+  --accent-2-border: rgba(13, 148, 136, 0.26);
+
+  /* Tertiary Accent: Rich Indigo */
+  --accent-3-rgb: 79, 70, 229;
+  --accent-3: #4f46e5;
+  --accent-3-text: #4338ca;
+  --accent-3-contrast: #ffffff;
+  --accent-3-subtle: rgba(79, 70, 229, 0.08);
+  --accent-3-border: rgba(79, 70, 229, 0.24);
+
+  --hero-gradient-start: #18181b;
+  --hero-gradient-mid: #3f3f46;
+  --hero-gradient-end: #0f766e;
+  --shadow-rgb: 24, 24, 27;
   --card-shadow:
-    0 1px 2px rgba(var(--shadow-rgb), 0.08),
-    0 8px 24px -8px rgba(var(--shadow-rgb), 0.16);
-  --glow-opacity: 0.06;
-  --btn-grad-start: #d9500f;
-  --btn-grad-mid: #c2410c;
-  --btn-grad-end: #a8380a;
-  --status-green: #166534;
+    0 1px 2px rgba(24, 24, 27, 0.04),
+    0 8px 24px -6px rgba(24, 24, 27, 0.08);
+  --glow-opacity: 0.14;
+  --btn-grad-start: #ca460c;
+  --btn-grad-mid: #ba3b09;
+  --btn-grad-end: #9a3412;
+  --status-green: #0f766e;
 }
 
 * {
@@ -208,14 +253,6 @@ ul {
 @media (max-width: 900px) {
   :root {
     --content-max-width: 100%;
-  }
-}
-
-@media (min-width: 1280px) {
-  [data-theme="light"] {
-    --bg-canvas: #e8e4db;
-    --bg-surface: #f1eee6;
-    --glow-opacity: 0.04;
   }
 }
 

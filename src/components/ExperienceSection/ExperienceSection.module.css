@@ -73,9 +73,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-accent-text, var(--color-accent));
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--border-subtle);
+  color: var(--accent-2-text, var(--color-accent-text));
+  background: var(--accent-2-subtle, var(--color-accent-subtle));
+  border: 1px solid var(--accent-2-border, var(--border-subtle));
   padding: 4px 11px;
   border-radius: 6px;
   width: fit-content;
@@ -112,7 +112,7 @@
   font-family: var(--font-mono, var(--font-heading));
   font-size: 14px;
   font-weight: 700;
-  color: var(--color-accent-text, var(--color-accent));
+  color: var(--accent-3-text, var(--color-accent-text));
   white-space: nowrap;
   padding-top: 4px;
 }
@@ -142,7 +142,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--color-accent-text, var(--color-accent));
+  color: var(--accent-2-text, var(--color-accent-text));
   margin: 0;
 }
 

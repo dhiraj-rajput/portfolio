@@ -84,8 +84,13 @@
 }
 
 [data-theme="light"] .liquidStream {
-  background: linear-gradient(180deg, rgba(2, 132, 199, 0.2) 0%, #0284c7 50%, #38bdf8 100%);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.8), 0 0 24px rgba(2, 132, 199, 0.4);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--accent-2-rgb, 2, 132, 199), 0.25) 0%,
+    var(--accent-2, #0284c7) 55%,
+    var(--accent-3, #38bdf8) 100%
+  );
+  box-shadow: 0 0 12px rgba(var(--accent-2-rgb, 56, 189, 248), 0.45);
 }
 
 /* Droplet at the tip of the stream - GPU translate3d and merge swell */
@@ -105,7 +110,7 @@
 }
 
 [data-theme="light"] .dropletWrapper {
-  filter: drop-shadow(0 2px 8px rgba(2, 132, 199, 0.5));
+  filter: drop-shadow(0 2px 8px rgba(var(--accent-2-rgb, 13, 148, 136), 0.45));
 }
 
 .dropletSvg {
@@ -225,7 +230,7 @@
   0% {
     transform: scale(1);
     opacity: 1;
-    background: #38bdf8;
+    background: #14b8a6;
   }
   25% {
     transform: scale(1.85);
@@ -276,9 +281,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-accent-text, var(--color-accent));
-  background: var(--color-accent-subtle);
-  border: 1px solid var(--border-subtle);
+  color: var(--accent-2-text, var(--color-accent-text));
+  background: var(--accent-2-subtle, var(--color-accent-subtle));
+  border: 1px solid var(--accent-2-border, var(--border-subtle));
   padding: 3px 9px;
   border-radius: 6px;
 }
@@ -306,7 +311,7 @@
   font-family: var(--font-heading);
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--color-accent-text, var(--color-accent));
+  color: var(--accent-3-text, var(--color-accent-text));
   margin: 0;
 }
 
@@ -387,9 +392,9 @@
   min-height: 36px;
   padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid var(--color-accent-border);
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-text, var(--color-accent));
+  border: 1px solid var(--accent-2-border, var(--color-accent-border));
+  background: var(--accent-2-subtle, var(--color-accent-subtle));
+  color: var(--accent-2-text, var(--color-accent-text));
   font-family: var(--font-heading);
   font-size: 13px;
   font-weight: 600;
@@ -398,9 +403,9 @@
 }
 
 .expandMediaBtn:hover {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast, #fff);
+  background: var(--accent-2, var(--color-accent));
+  border-color: var(--accent-2, var(--color-accent));
+  color: var(--accent-2-contrast, #fff);
   transform: translateY(-1px);
 }
 
