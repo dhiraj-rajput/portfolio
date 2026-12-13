@@ -86,11 +86,11 @@
 [data-theme="light"] .liquidStream {
   background: linear-gradient(
     180deg,
-    rgba(var(--accent-2-rgb, 2, 132, 199), 0.25) 0%,
-    var(--accent-2, #0284c7) 55%,
-    var(--accent-3, #38bdf8) 100%
+    rgba(var(--accent-2-rgb, 29, 78, 216), 0.22) 0%,
+    var(--accent-2, #1d4ed8) 55%,
+    #60a5fa 100%
   );
-  box-shadow: 0 0 12px rgba(var(--accent-2-rgb, 56, 189, 248), 0.45);
+  box-shadow: 0 0 10px rgba(var(--accent-2-rgb, 29, 78, 216), 0.35);
 }
 
 /* Droplet at the tip of the stream - GPU translate3d and merge swell */
@@ -110,7 +110,7 @@
 }
 
 [data-theme="light"] .dropletWrapper {
-  filter: drop-shadow(0 2px 8px rgba(var(--accent-2-rgb, 13, 148, 136), 0.45));
+  filter: drop-shadow(0 2px 8px rgba(var(--accent-2-rgb, 29, 78, 216), 0.38));
 }
 
 .dropletSvg {
@@ -230,7 +230,7 @@
   0% {
     transform: scale(1);
     opacity: 1;
-    background: #14b8a6;
+    background: #3b82f6;
   }
   25% {
     transform: scale(1.85);

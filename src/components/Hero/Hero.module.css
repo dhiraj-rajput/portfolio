@@ -39,9 +39,9 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgba(var(--accent-2-rgb, 251, 146, 60), calc(var(--glow-opacity, 0.32) * 0.55)) 0%,
-    rgba(var(--accent-2-rgb, 251, 146, 60), 0.05) 55%,
-    rgba(var(--accent-2-rgb, 251, 146, 60), 0) 100%
+    rgba(var(--accent-2-rgb, 96, 165, 250), calc(var(--glow-opacity, 0.32) * 0.22)) 0%,
+    rgba(var(--accent-2-rgb, 96, 165, 250), 0.03) 55%,
+    rgba(var(--accent-2-rgb, 96, 165, 250), 0) 100%
   );
   pointer-events: none;
   z-index: -1;
