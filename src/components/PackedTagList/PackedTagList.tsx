@@ -11,6 +11,81 @@ interface PackedLayout {
   rows: TagRow[];
 }
 
+interface TagItem {
+  label: string;
+  width: number;
+  idx: number;
+}
+
+/**
+ * Picks the subset of `remaining` tags that fits inside `containerWidth` with:
+ * 1. Maximum number of words on the row (e.g. 3+1 beats 2+2),
+ * 2. Maximum total width used among ties (tightest natural fit before lengthening),
+ * 3. Earliest original indices as deterministic tie-breaker.
+ */
+function pickBestMaxFitRow(
+  remaining: TagItem[],
+  containerWidth: number,
+  gap: number,
+): TagItem[] {
+  const n = remaining.length;
+  if (n === 0) return [];
+
+  // Exact subset search for typical tag lists (N <= 14 -> <= 16,384 subsets, < 0.2ms)
+  if (n <= 14) {
+    let bestMask = 0;
+    let bestCount = 0;
+    let bestWidth = 0;
+
+    const totalMasks = 1 << n;
+    for (let mask = 1; mask < totalMasks; mask++) {
+      let count = 0;
+      let width = 0;
+      for (let i = 0; i < n; i++) {
+        if ((mask & (1 << i)) !== 0) {
+          width += remaining[i].width;
+          count++;
+        }
+      }
+      const rowWidth = width + gap * (count - 1);
+      if (rowWidth > containerWidth) continue;
+
+      if (
+        count > bestCount ||
+        (count === bestCount && rowWidth > bestWidth)
+      ) {
+        bestCount = count;
+        bestWidth = rowWidth;
+        bestMask = mask;
+      }
+    }
+
+    if (bestMask !== 0) {
+      const picked: TagItem[] = [];
+      for (let i = 0; i < n; i++) {
+        if ((bestMask & (1 << i)) !== 0) picked.push(remaining[i]);
+      }
+      return picked;
+    }
+
+    // Fallback: a single tag wider than container gets its own row
+    return [remaining[0]];
+  }
+
+  // Greedy shortest-first fallback for unusually long lists (N > 14)
+  const byShortest = [...remaining].sort((a, b) => a.width - b.width || a.idx - b.idx);
+  const picked: TagItem[] = [];
+  let rowWidth = 0;
+  for (const item of byShortest) {
+    const next = picked.length === 0 ? item.width : rowWidth + gap + item.width;
+    if (next <= containerWidth || picked.length === 0) {
+      picked.push(item);
+      rowWidth = next;
+    }
+  }
+  return picked.sort((a, b) => a.idx - b.idx);
+}
+
 function packTagRows(
   tags: string[],
   widths: number[],
@@ -21,82 +96,35 @@ function packTagRows(
     return [{ items: tags, fill: false }];
   }
 
-  // 1. If every tag fits on a single row, keep original order without stretching.
+  // 1. If every tag fits on a single row, keep original order without awkward stretching.
   const totalWidth =
     widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, tags.length - 1);
   if (totalWidth <= containerWidth) {
     return [{ items: tags, fill: false }];
   }
 
-  // 2. Sort widest-first (stable by original index) to pack into the fewest rows.
-  const sorted = tags
-    .map((label, idx) => ({
-      label,
-      width: widths[idx] ?? 0,
-      idx,
-    }))
-    .sort((a, b) => b.width - a.width || a.idx - b.idx);
+  // 2. Pack row-by-row maximizing the number of words on each line (e.g. 3+1 over 2+2),
+  //    then choosing the tightest natural fit among equal-count options.
+  let remaining: TagItem[] = tags.map((label, idx) => ({
+    label,
+    width: widths[idx] ?? 0,
+    idx,
+  }));
 
-  // 3. First-Fit Decreasing determines the minimum possible row count.
-  const ffdRows: { width: number }[] = [];
-  for (const item of sorted) {
-    let placed = false;
-    for (const row of ffdRows) {
-      const nextWidth = row.width + gap + item.width;
-      if (nextWidth <= containerWidth) {
-        row.width = nextWidth;
-        placed = true;
-        break;
-      }
-    }
-    if (!placed) {
-      ffdRows.push({ width: item.width });
-    }
-  }
-  const minRowCount = ffdRows.length;
+  const rows: TagRow[] = [];
+  while (remaining.length > 0) {
+    const picked = pickBestMaxFitRow(remaining, containerWidth, gap);
+    const pickedSet = new Set(picked.map((p) => p.idx));
+    remaining = remaining.filter((item) => !pickedSet.has(item.idx));
 
-  // 4. LPT balanced packing across those `minRowCount` rows to avoid ragged rows and orphans.
-  const balanced: { items: typeof sorted; width: number }[] = Array.from(
-    { length: minRowCount },
-    () => ({ items: [], width: 0 }),
-  );
-
-  for (const item of sorted) {
-    let bestIdx = -1;
-    let bestWidth = Infinity;
-
-    for (let r = 0; r < balanced.length; r++) {
-      const row = balanced[r];
-      const nextWidth = row.items.length === 0 ? item.width : row.width + gap + item.width;
-      if (nextWidth <= containerWidth && row.width < bestWidth) {
-        bestWidth = row.width;
-        bestIdx = r;
-      }
-    }
-
-    if (bestIdx === -1) {
-      balanced.push({ items: [item], width: item.width });
-      continue;
-    }
-
-    const target = balanced[bestIdx];
-    target.width =
-      target.items.length === 0 ? item.width : target.width + gap + item.width;
-    target.items.push(item);
+    const ordered = [...picked].sort((a, b) => a.idx - b.idx).map((x) => x.label);
+    // Lengthen multi-item rows cleanly to fill 100% width; also lengthen a single final pill
+    // on compact cards (<= 480px) so every row aligns flush edge-to-edge without ragged gaps.
+    const shouldFill = ordered.length >= 2 || containerWidth <= 480;
+    rows.push({ items: ordered, fill: shouldFill });
   }
 
-  return balanced
-    .filter((r) => r.items.length > 0)
-    .map((r) => {
-      const ordered = [...r.items]
-        .sort((a, b) => a.idx - b.idx)
-        .map((x) => x.label);
-      const fillRatio = r.width / containerWidth;
-      return {
-        items: ordered,
-        fill: ordered.length >= 2 && fillRatio >= 0.52,
-      };
-    });
+  return rows;
 }
 
 function serializeRows(rows: TagRow[]): string {
@@ -113,9 +141,9 @@ interface PackedTagListProps {
  * Responsive space-aware keyword/tag list.
  *
  * - Keeps all tags on one compact line whenever they fit.
- * - When wrapping is required, packs tags into the minimum number of balanced rows
- *   for the current container width so rows fill space evenly without ragged holes
- *   or lonely orphan pills across all aspect ratios.
+ * - When wrapping is required, maximizes how many words fit per line first
+ *   (e.g., 3+1 over 2+2), choosing the fullest combination, then cleanly
+ *   lengthens the pills in each row to align flush across the container.
  */
 export function PackedTagList({ tags, className, tagClassName }: PackedTagListProps) {
   const containerRef = useRef<HTMLDivElement>(null);

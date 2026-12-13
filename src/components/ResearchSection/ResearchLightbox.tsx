@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ResearchEntry } from '../../types';
 import { assetUrl } from '../../utils/assets';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '../icons';
+import { ResearchVideoPlayer } from './ResearchVideoPlayer';
 import styles from './ResearchSection.module.css';
 
 interface ResearchLightboxProps {
@@ -14,14 +15,25 @@ interface ResearchLightboxProps {
   openerRef: React.RefObject<HTMLElement | null>;
 }
 
+interface ScrollAnchor {
+  fx: number;
+  fy: number;
+  vx: number;
+  vy: number;
+}
+
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 2.5;
+const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.5;
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Full-screen interactive Lightbox for Research & Innovation media (images + video),
- * matching the Sketchbook viewer experience with zoom controls, keyboard navigation,
- * Tab focus trapping, touch swipe, and responsive support across all aspect ratios.
+ * Full-screen interactive Lightbox for Research & Innovation media (images + video):
+ * - Cursor-anchored click-to-zoom (zooms into the exact point clicked, not the top!)
+ * - Smooth click-and-drag panning while zoomed
+ * - Center-anchored toolbar + / - / reset zoom controls
+ * - Custom YouTube-style CSS controls for video playback
+ * - Keyboard navigation, Tab focus trapping, touch swipe, responsive across all aspect ratios
  */
 export function ResearchLightbox({
   entries,
@@ -33,17 +45,61 @@ export function ResearchLightbox({
   const open = activeIndex !== null;
   const active = activeIndex !== null ? entries[activeIndex] : null;
   const [zoom, setZoom] = useState(1);
+  const [baseWidth, setBaseWidth] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const lightboxRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const pendingAnchorRef = useRef<ScrollAnchor | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    scrollLeft: number;
+    scrollTop: number;
+  }>({ active: false, moved: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 });
   const touchStartX = useRef<number | null>(null);
 
   useScrollLock(open);
 
   const isVideo = Boolean(active?.videoUrl);
 
+  const captureBaseSize = useCallback(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    if (zoom === 1) {
+      const rect = img.getBoundingClientRect();
+      if (rect.width > 0) {
+        setBaseWidth(rect.width);
+      }
+    }
+  }, [zoom]);
+
+  const anchorViewportCenter = useCallback(() => {
+    const vp = viewportRef.current;
+    const img = imgRef.current;
+    if (!vp || !img) return;
+    const imgW = img.offsetWidth || img.getBoundingClientRect().width;
+    const imgH = img.offsetHeight || img.getBoundingClientRect().height;
+    if (imgW <= 0 || imgH <= 0) return;
+
+    const fx = zoom === 1 ? 0.5 : (vp.scrollLeft + vp.clientWidth / 2) / imgW;
+    const fy = zoom === 1 ? 0.5 : (vp.scrollTop + vp.clientHeight / 2) / imgH;
+    pendingAnchorRef.current = {
+      fx: Math.min(1, Math.max(0, fx)),
+      fy: Math.min(1, Math.max(0, fy)),
+      vx: vp.clientWidth / 2,
+      vy: vp.clientHeight / 2,
+    };
+  }, [zoom]);
+
   const handleStep = useCallback(
     (dir: 1 | -1) => {
+      setBaseWidth(null);
+      pendingAnchorRef.current = null;
       setZoom(1);
       onStep(dir);
     },
@@ -51,21 +107,138 @@ export function ResearchLightbox({
   );
 
   const handleClose = useCallback(() => {
+    setBaseWidth(null);
+    pendingAnchorRef.current = null;
     setZoom(1);
     onClose();
   }, [onClose]);
 
   const zoomIn = useCallback(() => {
+    captureBaseSize();
+    anchorViewportCenter();
     setZoom((z) => Math.min(MAX_ZOOM, Number((z + ZOOM_STEP).toFixed(2))));
-  }, []);
+  }, [anchorViewportCenter, captureBaseSize]);
 
   const zoomOut = useCallback(() => {
+    anchorViewportCenter();
     setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))));
+  }, [anchorViewportCenter]);
+
+  const resetZoom = useCallback(() => {
+    pendingAnchorRef.current = null;
+    setZoom(1);
   }, []);
 
-  const toggleZoom = useCallback(() => {
-    setZoom((z) => (z > 1 ? 1 : 2));
-  }, []);
+  // Cursor-anchored click-to-zoom: zooms directly onto the exact clicked coordinate
+  const handleImageClick = useCallback(
+    (e: React.MouseEvent<HTMLImageElement>) => {
+      if (dragStateRef.current.moved) {
+        dragStateRef.current.moved = false;
+        return;
+      }
+
+      const img = imgRef.current;
+      const vp = viewportRef.current;
+      if (!img || !vp) return;
+
+      if (zoom > 1) {
+        pendingAnchorRef.current = null;
+        setZoom(1);
+        return;
+      }
+
+      const imgRect = img.getBoundingClientRect();
+      const vpRect = vp.getBoundingClientRect();
+      if (imgRect.width <= 0 || imgRect.height <= 0) return;
+
+      setBaseWidth(imgRect.width);
+
+      const fx = Math.min(1, Math.max(0, (e.clientX - imgRect.left) / imgRect.width));
+      const fy = Math.min(1, Math.max(0, (e.clientY - imgRect.top) / imgRect.height));
+      const vx = Math.min(vpRect.width, Math.max(0, e.clientX - vpRect.left));
+      const vy = Math.min(vpRect.height, Math.max(0, e.clientY - vpRect.top));
+
+      pendingAnchorRef.current = { fx, fy, vx, vy };
+      setZoom(2);
+    },
+    [zoom],
+  );
+
+  // Apply scroll position immediately after DOM updates to the new zoomed dimensions
+  useIsomorphicLayoutEffect(() => {
+    const vp = viewportRef.current;
+    const img = imgRef.current;
+    const anchor = pendingAnchorRef.current;
+    if (!vp || !img) return;
+
+    if (zoom <= 1) {
+      vp.scrollLeft = 0;
+      vp.scrollTop = 0;
+      pendingAnchorRef.current = null;
+      return;
+    }
+
+    if (!anchor) return;
+
+    const applyScroll = () => {
+      const targetW = img.offsetWidth;
+      const targetH = img.offsetHeight;
+      if (targetW <= 0 || targetH <= 0) return;
+
+      // Center the clicked point smoothly in the viewport (or pin right under cursor if room permits)
+      const desiredLeft = anchor.fx * targetW - anchor.vx;
+      const desiredTop = anchor.fy * targetH - anchor.vy;
+      vp.scrollLeft = Math.max(0, Math.min(vp.scrollWidth - vp.clientWidth, desiredLeft));
+      vp.scrollTop = Math.max(0, Math.min(vp.scrollHeight - vp.clientHeight, desiredTop));
+      pendingAnchorRef.current = null;
+    };
+
+    applyScroll();
+    const raf = requestAnimationFrame(applyScroll);
+    return () => cancelAnimationFrame(raf);
+  }, [zoom, activeIndex]);
+
+  // Smooth click-and-drag panning while zoomed
+  const handleViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom <= 1 || e.pointerType === 'touch') return;
+    const vp = viewportRef.current;
+    if (!vp) return;
+    dragStateRef.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: vp.scrollLeft,
+      scrollTop: vp.scrollTop,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handleViewportPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragStateRef.current;
+    if (!d.active) return;
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+      d.moved = true;
+      setIsDragging(true);
+    }
+    if (d.moved) {
+      vp.scrollLeft = d.scrollLeft - dx;
+      vp.scrollTop = d.scrollTop - dy;
+    }
+  };
+
+  const handleViewportPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -86,13 +259,13 @@ export function ResearchLightbox({
         zoomOut();
       } else if (!isVideo && e.key === '0') {
         e.preventDefault();
-        setZoom(1);
+        resetZoom();
       } else if (e.key === 'Tab') {
         const container = lightboxRef.current;
         if (!container) return;
         const focusables = Array.from(
           container.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), a[href], video[controls], [tabindex]:not([tabindex="-1"])',
+            'button:not([disabled]), a[href], input:not([disabled]), [role="slider"], [tabindex]:not([tabindex="-1"])',
           ),
         );
         if (focusables.length === 0) return;
@@ -114,11 +287,15 @@ export function ResearchLightbox({
       window.removeEventListener('keydown', onKey);
       opener?.focus({ preventScroll: true });
     };
-  }, [open, isVideo, handleClose, handleStep, zoomIn, zoomOut, openerRef]);
+  }, [open, isVideo, handleClose, handleStep, zoomIn, zoomOut, resetZoom, openerRef]);
 
   if (!active || typeof document === 'undefined') return null;
 
   const videoSrc = active.videoUrl ? assetUrl(active.videoUrl) : '';
+  const zoomedWidth =
+    zoom > 1
+      ? Math.round((baseWidth ?? Math.min(active.imageWidth ?? 800, 960)) * zoom)
+      : undefined;
 
   return createPortal(
     <div
@@ -156,7 +333,7 @@ export function ResearchLightbox({
             <button
               type="button"
               className={styles.lbZoomReadout}
-              onClick={() => setZoom(1)}
+              onClick={resetZoom}
               aria-label={`Current zoom ${Math.round(zoom * 100)}%, click to reset`}
               title="Reset zoom (0)"
             >
@@ -189,39 +366,40 @@ export function ResearchLightbox({
       {/* Main Media Stage */}
       <div className={styles.lbStage} onClick={(e) => e.stopPropagation()}>
         {isVideo ? (
-          <div className={styles.lbVideoWrap} onContextMenu={(e) => e.preventDefault()}>
-            <video
-              key={active.id}
-              src={videoSrc}
-              poster={active.videoPoster ? assetUrl(active.videoPoster) : undefined}
-              playsInline
-              autoPlay
-              loop
-              controls
-              controlsList="nodownload"
-              onContextMenu={(e) => e.preventDefault()}
-              aria-label={active.videoCaption || active.title}
-              className={styles.lbVideo}
-            />
-          </div>
+          <ResearchVideoPlayer
+            key={active.id}
+            src={videoSrc}
+            poster={active.videoPoster ? assetUrl(active.videoPoster) : undefined}
+            ariaLabel={active.videoCaption || active.title}
+            autoPlay
+            defaultMuted={false}
+            variant="lightbox"
+          />
         ) : active.image ? (
           <div
-            className={`${styles.lbImgViewport} ${zoom > 1 ? styles.lbImgViewportZoomed : ''}`}
+            ref={viewportRef}
+            className={`${styles.lbImgViewport} ${zoom > 1 ? styles.lbImgViewportZoomed : ''} ${isDragging ? styles.lbImgDragging : ''}`}
             onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={handleViewportPointerDown}
+            onPointerMove={handleViewportPointerMove}
+            onPointerUp={handleViewportPointerUp}
+            onPointerCancel={handleViewportPointerUp}
           >
             <img
+              ref={imgRef}
               key={active.id}
               src={assetUrl(active.image)}
               alt={`${active.title} Preview`}
               width={active.imageWidth}
               height={active.imageHeight}
-              onClick={toggleZoom}
+              onClick={handleImageClick}
               draggable={false}
               className={`${styles.lbImg} ${zoom > 1 ? styles.lbImgZoomed : ''}`}
               style={
-                zoom > 1
+                zoomedWidth
                   ? {
-                      width: `${Math.round((active.imageWidth ?? 800) * zoom)}px`,
+                      width: `${zoomedWidth}px`,
+                      height: 'auto',
                       maxWidth: 'none',
                       maxHeight: 'none',
                     }

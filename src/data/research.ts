@@ -32,8 +32,8 @@ export const researchEntries: ResearchEntry[] = [
     link: 'https://github.com/dhiraj-rajput/rakshak-pii',
     actionLabel: 'View Project ↗',
     image: '/projects/rakshanetra.webp',
-    imageWidth: 378,
-    imageHeight: 527,
+    imageWidth: 760,
+    imageHeight: 1046,
   },
   {
     id: 'bidforge',
@@ -47,7 +47,7 @@ export const researchEntries: ResearchEntry[] = [
     link: 'https://github.com/dhiraj-rajput/BidForge',
     actionLabel: 'View Project ↗',
     image: '/projects/bidforge.webp',
-    imageWidth: 869,
-    imageHeight: 558,
+    imageWidth: 2392,
+    imageHeight: 1508,
   },
 ];

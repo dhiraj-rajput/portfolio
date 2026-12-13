@@ -384,31 +384,6 @@
   text-align: center;
 }
 
-.expandMediaBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--accent-2-border, var(--color-accent-border));
-  background: var(--accent-2-subtle, var(--color-accent-subtle));
-  color: var(--accent-2-text, var(--color-accent-text));
-  font-family: var(--font-heading);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.expandMediaBtn:hover {
-  background: var(--accent-2, var(--color-accent));
-  border-color: var(--accent-2, var(--color-accent));
-  color: var(--accent-2-contrast, #fff);
-  transform: translateY(-1px);
-}
-
 .mediaZoomTrigger {
   position: relative;
   display: inline-flex;
@@ -594,8 +569,7 @@
 
 /* Comfortable touch targets for inline links on touch screens */
 @media (pointer: coarse) {
-  .readLink,
-  .expandMediaBtn {
+  .readLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -740,6 +714,12 @@
   max-height: calc(100dvh - 175px);
   background: rgba(12, 12, 14, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: grab;
+}
+
+.lbImgDragging,
+.lbImgDragging .lbImgZoomed {
+  cursor: grabbing !important;
 }
 
 .lbImg {
@@ -755,8 +735,8 @@
 }
 
 .lbImgZoomed {
-  cursor: zoom-out;
-  margin: 0 auto;
+  cursor: grab;
+  margin: 0;
 }
 
 .lbVideoWrap {
