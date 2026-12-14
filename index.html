@@ -45,6 +45,8 @@
     ══════════════════════════════════════════════════════ -->
     <link rel="me" href="https://www.linkedin.com/in/dhiraj-rajput-" />
     <link rel="me" href="https://github.com/dhiraj-rajput" />
+    <link rel="me" href="https://orcid.org/0009-0003-3091-6589" />
+    <link rel="me" href="https://scholar.google.com/citations?user=KOjSc_MAAAAJ" />
 
     <!-- ══════════════════════════════════════════════════════
          OPEN GRAPH (site-wide defaults; route-specific og:type/title/description/url via <Head>)
@@ -90,8 +92,8 @@
     {
       "@type": "ProfilePage",
       "@id": "https://djphantom.tech/#profilepage",
-      "dateCreated": "2026-01-01",
-      "dateModified": "2026-12-14",
+      "dateCreated": "2026-01-01T00:00:00+05:30",
+      "dateModified": "2026-12-14T12:00:00+05:30",
       "url": "https://djphantom.tech/",
       "name": "Dhiraj Rajput Portfolio",
       "description": "Personal portfolio of Dhiraj Rajput, Cybersecurity & Full-Stack Engineer and published researcher in Springer Nature.",
@@ -224,7 +226,9 @@
       },
       "sameAs": [
         "https://www.linkedin.com/in/dhiraj-rajput-",
-        "https://github.com/dhiraj-rajput"
+        "https://github.com/dhiraj-rajput",
+        "https://orcid.org/0009-0003-3091-6589",
+        "https://scholar.google.com/citations?user=KOjSc_MAAAAJ"
       ]
     },
     {
@@ -244,15 +248,19 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/neo-project",
             "programmingLanguage": [
-              "Python"
+              "Python",
+              "TypeScript"
             ],
             "keywords": [
-              "Apache Kafka",
-              "Apache Spark",
+              "Kafka",
+              "Spark",
               "TimescaleDB",
-              "Grafana"
+              "FastAPI",
+              "Next.js 3D",
+              "Grafana",
+              "Docker"
             ],
-            "description": "Real-time astronomical telemetry pipeline processing NASA NeoWs data with Apache Kafka, Spark, and TimescaleDB."
+            "description": "Dockerized streaming pipeline ingesting NASA NeoWs close-approach data through Kafka and Spark into TimescaleDB, enriched with JPL and ESA APIs and served via FastAPI, Next.js 3D, and Grafana."
           }
         },
         {
@@ -266,14 +274,16 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/BidForge",
             "programmingLanguage": [
-              "Python"
+              "TypeScript"
             ],
             "keywords": [
-              "FastAPI",
-              "Multi-Agent LLMs",
+              "LangChain",
+              "Gemma4",
+              "RAG",
+              "MongoDB Atlas Vector Search",
               "AWS S3"
             ],
-            "description": "Multi-agent LLM pipeline that parses RFP documents, extracts compliance matrices, and drafts enterprise proposals."
+            "description": "Five-agent LLM pipeline with LangChain and Gemma4 that parses RFPs, matches line items with RAG on MongoDB Atlas Vector Search, benchmarks pricing, and drafts proposals to AWS S3."
           }
         },
         {
@@ -287,14 +297,16 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/rakshak-pii",
             "programmingLanguage": [
-              "Python"
+              "TypeScript"
             ],
             "keywords": [
-              "FastAPI",
-              "PII Redaction",
-              "LLM Security"
+              "Next.js",
+              "ONNX",
+              "Chrome Extension (Manifest V3)",
+              "OCR",
+              "PII Redaction"
             ],
-            "description": "Client-edge privacy proxy that intercepts and redacts credentials and PII before prompts reach external LLMs."
+            "description": "Client-edge privacy layer: Manifest V3 Chrome extension using local ONNX NER, regex rules, and OCR to redact PII before reaching LLM sites, paired with an enterprise Next.js dashboard."
           }
         },
         {
@@ -347,20 +359,19 @@
           "position": 6,
           "item": {
             "@type": "TechArticle",
-            "name": "Integrating Computer Vision & LLMs for Real-Time Blind Navigation",
+            "name": "VACARS - Voice-Assisted Context-Aware Response System / Real-Time Blind Navigation",
             "author": {
               "@id": "https://djphantom.tech/#person"
             },
             "url": "https://doi.org/10.7759/s44389-026-00265-x",
             "keywords": [
-              "Python",
+              "Raspberry Pi",
               "OpenCV",
               "LLMs",
-              "Raspberry Pi",
-              "Computer Vision",
-              "Assistive Technology"
+              "IoT",
+              "Python"
             ],
-            "description": "Springer Nature published wearable combining Raspberry Pi edge vision and LLMs for obstacle navigation."
+            "description": "Integrated object detection, audio processing, and Generative AI on Raspberry Pi for blind navigation: 0.6s wake-word latency, 93% speech accuracy, and 88% obstacle detection. Published in Cureus Journal of Computer Science (Springer Nature, 2026)."
           }
         }
       ]

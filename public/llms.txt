@@ -13,23 +13,27 @@ Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune,
 - **Edge AI & Assistive Tech:** Edge computer vision (OpenCV), multimodal LLM reasoning, Raspberry Pi wearable systems, low-latency voice interfaces.
 
 ## Peer-Reviewed Publication
-- **Title:** "Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation"
+- **Title:** "VACARS - Voice-Assisted Context-Aware Response System / Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation"
 - **Publisher:** Cureus Journal of Computer Science - Springer Nature (2026)
 - **DOI:** https://doi.org/10.7759/s44389-026-00265-x
-- **Summary:** Wearable, hands-free Raspberry Pi assistive device pairing edge computer vision with multimodal LLM voice guidance (0.6s wake-word latency, 93% speech recognition, 88% obstacle detection accuracy).
+- **Stack:** Raspberry Pi, OpenCV, LLMs, IoT, Python
+- **Summary:** Integrated object detection, audio processing, and Generative AI on Raspberry Pi for blind navigation: 0.6s wake-word latency, 93% speech accuracy, and 88% obstacle detection.
 
 ## Selected Open Source Projects
-1. **Neo-Analytics:**
-   - Real-time NASA NeoWs asteroid telemetry pipeline using Apache Kafka, Apache Spark, TimescaleDB hypertables, and Grafana dashboards.
+1. **Neo-Analytics (2023):**
+   - Stack: Python, Kafka, Spark, TimescaleDB, FastAPI, Next.js 3D, Grafana, Docker
+   - Dockerized streaming pipeline ingesting NASA NeoWs close-approach data through Kafka, processed by Spark consumers into TimescaleDB; enriched records from JPL and ESA APIs with concurrent producers, identifier fallbacks, and 404 hold-caching to tolerate partial data; served via FastAPI, a Next.js 3D interface, and Grafana dashboards with history tables for traceability.
    - Code: https://github.com/dhiraj-rajput/neo-project
-2. **RakshaNetra:**
-   - Client-edge PII interceptor proxy that redacts API keys, secrets, and personal identifiers in sub-millisecond latency before prompts reach external LLMs.
+2. **RakshaNetra (2026):**
+   - Stack: TypeScript, Next.js, ONNX, Chrome Extension (Manifest V3), OCR
+   - Client-edge privacy layer: Manifest V3 Chrome extension intercepting paste, typing, and file drops to redact PII locally before reaching LLM sites, using ONNX NER models plus regex rules for API keys and PAN, with OCR-based image blurring, PDF redaction, and an enterprise Next.js dashboard.
    - Code: https://github.com/dhiraj-rajput/rakshak-pii
 3. **RIFT (Remote Intrusion Framework):**
    - Security testing and simulated intrusion framework built with Go agents, Django REST, Celery, and Redis.
    - Code: https://github.com/dhiraj-rajput/rift-agent
-4. **BidForge:**
-   - Multi-agent LLM pipeline that parses complex RFP PDFs, maps compliance clauses, and drafts technical proposals.
+4. **BidForge (2026):**
+   - Stack: TypeScript, LangChain, Gemma4, RAG, MongoDB Atlas Vector Search, AWS S3
+   - Five-agent LLM pipeline with LangChain and Gemma4 that parses RFPs, matches line items to a catalogue with RAG on MongoDB Atlas Vector Search, benchmarks competitor pricing, and drafts proposals with a human approval step before storing the PDF on AWS S3.
    - Code: https://github.com/dhiraj-rajput/BidForge
 5. **Omniscient:**
    - Collaborative task management platform featuring local LLaMA ticket triage, RBAC, and WebSockets (40% lower query latency via compound MongoDB indexes).
@@ -49,7 +53,7 @@ Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune,
   - Oracle Cloud Foundations Associate (Oracle)
   - Cisco Endpoint Security (Cisco)
   - Junior Cybersecurity Analyst Career Path (Cisco)
-  - DevConf 2025 Speaker
+  - DevConf 2025 - "AI in Cybersecurity" (Speaker)
 
 ## Dedicated Pages
 ### Project Case Studies
@@ -74,5 +78,7 @@ Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune,
 - **Email:** rajputdhiraj1010@gmail.com
 - **LinkedIn:** https://www.linkedin.com/in/dhiraj-rajput-
 - **GitHub:** https://github.com/dhiraj-rajput
+- **ORCID:** https://orcid.org/0009-0003-3091-6589
+- **Google Scholar:** https://scholar.google.com/citations?user=KOjSc_MAAAAJ
 - **WhatsApp:** https://wa.me/917972742879
 - **Portfolio Website:** https://djphantom.tech/

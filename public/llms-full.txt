@@ -19,16 +19,16 @@
 ---
 
 ## 2. Peer-Reviewed Research Publication
-### Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation
+### VACARS - Voice-Assisted Context-Aware Response System / Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation
 - **Journal:** Cureus Journal of Computer Science (Springer Nature)
 - **Year:** 2026
 - **DOI:** https://doi.org/10.7759/s44389-026-00265-x
-- **Hardware & Stack:** Raspberry Pi edge compute, Python, OpenCV, Multimodal LLM reasoning, Voice-Vision pipeline
+- **Hardware & Stack:** Raspberry Pi, OpenCV, LLMs, IoT, Python
 - **Architecture & Empirical Results:**
-  - Designed a hands-free, wearable assistive system that captures live camera streams on a Raspberry Pi, identifies obstacles using edge computer vision, and translates spatial hazards into natural voice guidance.
+  - Integrated object detection, audio processing, and Generative AI on Raspberry Pi for real-time blind navigation.
   - **Wake-Word Latency:** 0.6 seconds
-  - **Speech Recognition Accuracy:** 93% in controlled environments
-  - **Real-Time Obstacle Detection Accuracy:** 88% across empirical user trials
+  - **Speech Accuracy:** 93%
+  - **Obstacle Detection:** 88%
 
 ---
 
@@ -46,29 +46,29 @@
 
 ## 4. Technical Architecture of Key Projects
 
-### 4.1 Neo-Analytics (Data Engineering)
+### 4.1 Neo-Analytics (Data Engineering, 2023)
 - **Repository:** https://github.com/dhiraj-rajput/neo-project
-- **Stack:** NASA NeoWs API, Apache Kafka, Apache Spark, TimescaleDB, Grafana
+- **Stack:** Python, Kafka, Spark, TimescaleDB, FastAPI, Next.js 3D, Grafana, Docker
 - **Architecture:**
-  - Streams live NASA near-Earth asteroid telemetry through Apache Kafka topics and Apache Spark streaming jobs.
-  - Stores partitioned time-series records in TimescaleDB hypertables for sub-second analytical queries.
-  - Visualizes orbital proximity, velocity, and hazard thresholds on real-time Grafana dashboards.
+  - Dockerized streaming pipeline ingesting NASA NeoWs close-approach data through Kafka, processed by Spark consumers into TimescaleDB.
+  - Enriched records from JPL and ESA APIs with concurrent producers, identifier fallbacks, and 404 hold-caching to tolerate partial data.
+  - Served via FastAPI, a Next.js 3D interface, and Grafana dashboards with history tables for traceability.
 
-### 4.2 RakshaNetra - Proactive Data Leakage Prevention for LLMs (Edge AI & Privacy)
+### 4.2 RakshaNetra - Proactive Data Leakage Prevention for LLMs (Edge AI & Privacy, 2026)
 - **Repository:** https://github.com/dhiraj-rajput/rakshak-pii
-- **Stack:** Python, FastAPI, Regex Pattern Engine, Token Redaction, Zero-Trust Edge Proxy
+- **Stack:** TypeScript, Next.js, ONNX, Chrome Extension (Manifest V3), OCR
 - **Architecture:**
-  - Intercepts outbound prompts at the client edge before they reach external LLM providers.
-  - Redacts API keys, credentials, and personally identifiable information (PII) in sub-millisecond latency.
-  - Maintains local audit logs for enterprise compliance verification without exposing raw secrets.
+  - Client-edge privacy layer: Manifest V3 Chrome extension intercepting paste, typing, and file drops to redact PII locally before reaching LLM sites.
+  - Uses local ONNX NER models plus regex rules for API keys and PAN.
+  - Includes OCR-based image blurring, PDF redaction, and an enterprise Next.js dashboard.
 
-### 4.3 BidForge - Automated RFP Multi-Agent Response Pipeline (SaaS & Automation)
+### 4.3 BidForge - Automated RFP Multi-Agent Response Pipeline (SaaS & Automation, 2026)
 - **Repository:** https://github.com/dhiraj-rajput/BidForge
-- **Stack:** Python, FastAPI, Multi-Agent LLMs, LangChain, AWS S3
+- **Stack:** TypeScript, LangChain, Gemma4, RAG, MongoDB Atlas Vector Search, AWS S3
 - **Architecture:**
-  - Decomposes multi-page enterprise RFP PDFs into structured compliance checklists.
-  - Orchestrates asynchronous FastAPI workers for requirement classification and section drafting.
-  - Persists proposal documents in AWS S3 with role-scoped access policies.
+  - Five-agent LLM pipeline with LangChain and Gemma4 that parses RFPs and matches line items to a catalogue with RAG on MongoDB Atlas Vector Search.
+  - Benchmarks competitor pricing and drafts proposals with a human approval step.
+  - Stores the finalized proposal PDF on AWS S3.
 
 ### 4.4 RIFT - Remote Intrusion Framework (Cybersecurity)
 - **Repository:** https://github.com/dhiraj-rajput/rift-agent
@@ -105,7 +105,7 @@
 - **Certification:** Oracle Cloud Foundations Associate (2026)
 - **Certification:** Cisco Endpoint Security (2026) - https://www.credly.com/badges/b68dcf4e-f7c0-4b3a-8999-e3fa70538595
 - **Certification:** Junior Cybersecurity Analyst Career Path, Cisco (2026) - https://www.credly.com/badges/56d94fe5-e7d4-4162-bec1-68694a50dd12
-- **Conference Speaker:** DevConf 2025 Speaker - https://www.youtube.com/watch?v=rSsRnHpn0qo
+- **Conference Speaker:** DevConf 2025 - "AI in Cybersecurity" - https://www.youtube.com/watch?v=rSsRnHpn0qo
 
 ---
 
