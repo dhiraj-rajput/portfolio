@@ -62,7 +62,6 @@ export function AutoPlayResearchVideo({
             style={{
               width: '100%',
               maxWidth: 360,
-              aspectRatio: `${VIDEO_WIDTH} / ${VIDEO_HEIGHT}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

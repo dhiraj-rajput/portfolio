@@ -15,7 +15,6 @@
 .playerInline {
   width: 100%;
   max-width: 100%;
-  height: 100%;
 }
 
 .playerLightbox {
@@ -41,8 +40,8 @@
 
 .videoInline {
   width: 100%;
-  height: 100%;
-  max-height: min(68svh, 520px);
+  height: auto;
+  max-height: min(68svh, 480px);
   object-fit: contain;
 }
 
@@ -306,8 +305,12 @@
 }
 
 .speedBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   height: 28px;
-  min-width: 38px;
+  min-width: 42px;
   padding: 0 7px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
@@ -316,6 +319,9 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 0.16s ease, border-color 0.16s ease;
@@ -327,6 +333,10 @@
 }
 
 @media (max-width: 719px) {
+  .chrome {
+    padding: 18px 6px 6px;
+  }
+
   .playerLightbox,
   .videoLightbox {
     max-height: calc(100dvh - 210px);
@@ -338,46 +348,14 @@
 }
 
 /* Adapt controls to the player's actual width across any aspect ratio or screen size */
-@container video-player (max-width: 340px) {
+@container video-player (max-width: 360px) {
   .controlsRow {
     gap: 4px;
   }
 
   .leftGroup,
   .rightGroup {
-    gap: 1px;
-  }
-
-  .iconBtn {
-    width: 30px;
-    height: 30px;
-  }
-
-  .iconBtn svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .speedBtn {
-    height: 26px;
-    min-width: 32px;
-    padding: 0 5px;
-    font-size: 10.5px;
-  }
-
-  .timeReadout {
-    font-size: 10.5px;
-    padding: 0 3px;
-  }
-
-  .volumeSlider {
-    display: none;
-  }
-}
-
-@container video-player (max-width: 280px) {
-  .timeTotal {
-    display: none;
+    gap: 2px;
   }
 
   .iconBtn {
@@ -385,16 +363,49 @@
     height: 28px;
   }
 
+  .iconBtn svg {
+    width: 15px;
+    height: 15px;
+  }
+
   .speedBtn {
     height: 24px;
-    min-width: 30px;
-    padding: 0 4px;
+    min-width: 36px;
+    padding: 0 5px;
     font-size: 10px;
   }
 
   .timeReadout {
     font-size: 10.5px;
     padding: 0 2px;
+  }
+
+  .volumeSlider {
+    display: none;
+  }
+}
+
+@container video-player (max-width: 325px) {
+  .timeTotal {
+    display: none;
+  }
+}
+
+@container video-player (max-width: 235px) {
+  .timeReadout {
+    display: none;
+  }
+
+  .iconBtn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .speedBtn {
+    height: 22px;
+    min-width: 32px;
+    padding: 0 4px;
+    font-size: 9.5px;
   }
 }
 
