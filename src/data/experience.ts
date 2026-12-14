@@ -1,7 +1,5 @@
 import type { ExperienceEntry, TechDomain, LeadershipEntry } from '../types';
 
-export type { ExperienceEntry, TechDomain, LeadershipEntry };
-
 export const experiences: ExperienceEntry[] = [
   {
     id: 'orbitavanya-intern',

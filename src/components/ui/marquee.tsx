@@ -7,11 +7,6 @@ export interface MarqueeProps extends ComponentPropsWithoutRef<'div'> {
    */
   className?: string;
   /**
-   * Whether to reverse the animation direction
-   * @default false
-   */
-  reverse?: boolean;
-  /**
    * Whether to pause the animation on hover
    * @default false
    */
@@ -20,11 +15,6 @@ export interface MarqueeProps extends ComponentPropsWithoutRef<'div'> {
    * Content to repeat in the marquee
    */
   children: ReactNode;
-  /**
-   * Whether to animate vertically instead of horizontally
-   * @default false
-   */
-  vertical?: boolean;
   /**
    * The number of times to repeat the children
    * @default 4
@@ -39,10 +29,8 @@ export interface MarqueeProps extends ComponentPropsWithoutRef<'div'> {
 
 export function Marquee({
   className = '',
-  reverse = false,
   pauseOnHover = false,
   children,
-  vertical = false,
   repeat = 4,
   duration = '65s',
   style,
@@ -50,17 +38,8 @@ export function Marquee({
 }: MarqueeProps) {
   const containerClasses = [
     styles.marquee,
-    vertical ? styles.vertical : styles.horizontal,
     pauseOnHover ? styles.pauseOnHover : '',
     className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const contentClasses = [
-    styles.marqueeContent,
-    vertical ? styles.verticalContent : styles.horizontalContent,
-    reverse ? styles.reverse : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -73,7 +52,7 @@ export function Marquee({
   return (
     <div {...props} style={combinedStyle} className={containerClasses}>
       {Array.from({ length: repeat }).map((_, i) => (
-        <div key={i} className={contentClasses} aria-hidden={i > 0}>
+        <div key={i} className={styles.marqueeContent} aria-hidden={i > 0}>
           {children}
         </div>
       ))}

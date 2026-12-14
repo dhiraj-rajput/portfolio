@@ -3,11 +3,6 @@ export interface NavLink {
   href: string;
 }
 
-export interface TechItem {
-  name: string;
-  icon: string;
-}
-
 export type ProjectCategory =
   | 'Cybersecurity'
   | 'Data Engineering'
@@ -23,15 +18,10 @@ export interface Project {
   description: string;
   category: ProjectCategory;
   tags: string[];
-  image?: string;
-  imageWidth?: number;
-  imageHeight?: number;
-  videoUrl?: string;
   highlights?: string[];
   githubUrl?: string;
   liveUrl?: string;
   toolsUsed?: string[];
-  mediaPlaceholder?: boolean;
 }
 
 export interface QuickFact {
@@ -46,14 +36,6 @@ export interface OperationalPrinciple {
   number: string;
   title: string;
   statement: string;
-}
-
-export interface ResearchObservation {
-  id: string;
-  category: string;
-  title: string;
-  description: string;
-  tags?: string[];
 }
 
 export interface EducationMilestone {
@@ -79,8 +61,6 @@ export interface EngineerProfile {
   education?: EducationMilestone[];
   principlesHeading: string;
   principles: OperationalPrinciple[];
-  focusHeading?: string;
-  focusAreas?: ResearchObservation[];
 }
 
 export interface ResearchEntry {

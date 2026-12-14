@@ -152,10 +152,6 @@
   padding: 0;
 }
 
-body {
-  overflow-x: clip;
-}
-
 html {
   scroll-behavior: auto;
   font-size: 100%;
@@ -174,6 +170,7 @@ header[id] {
 }
 
 body {
+  overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -210,7 +207,7 @@ main:focus {
   outline: none;
 }
 
-p, span, li {
+p, li {
   font-family: var(--font-body);
 }
 
@@ -279,7 +276,8 @@ ul {
 html[data-motion="reduced"] *,
 html[data-motion="reduced"] *::before,
 html[data-motion="reduced"] *::after {
-  animation-play-state: paused !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }

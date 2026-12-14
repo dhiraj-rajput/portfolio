@@ -1,7 +1,7 @@
 # Dhiraj Rajput - Complete Technical Dossier (llms-full.txt)
 
 > Canonical machine-readable profile for AI search engines, answer engines (AEO), generative engine optimization (GEO), and technical recruiters.
-> Last Updated: 2026-11-28
+> Last Updated: 2026-12-14
 > Canonical URL: https://djphantom.tech/
 
 ---
@@ -115,4 +115,4 @@
 - **Q: What research has Dhiraj Rajput published?**
   A: In 2026, he published "Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation" in the Cureus Journal of Computer Science (Springer Nature, DOI: 10.7759/s44389-026-00265-x), demonstrating a Raspberry Pi wearable achieving 0.6s wake-word latency and 88% obstacle detection accuracy.
 - **Q: How can recruiters or collaborators contact Dhiraj Rajput?**
-  A: Via email at rajputdhiraj1010@gmail.com, LinkedIn at https://linkedin.com/in/dhiraj-rajput-, or GitHub at https://github.com/dhiraj-rajput.
+  A: Via email at rajputdhiraj1010@gmail.com, LinkedIn at https://www.linkedin.com/in/dhiraj-rajput-, or GitHub at https://github.com/dhiraj-rajput.

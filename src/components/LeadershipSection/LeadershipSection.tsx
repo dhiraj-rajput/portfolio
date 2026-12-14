@@ -16,6 +16,7 @@ import styles from './LeadershipSection.module.css';
 export function LeadershipSection() {
   const reduced = useMotionReduced();
   const [isTriggered, setIsTriggered] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const [birdTrigger, setBirdTrigger] = useState(0);
@@ -55,15 +56,14 @@ export function LeadershipSection() {
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || isTriggered) return;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          setIsInView(entry.isIntersecting);
           if (entry.isIntersecting) {
             setIsTriggered(true);
-            observer.disconnect();
-            break;
           }
         }
       },
@@ -75,7 +75,7 @@ export function LeadershipSection() {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isTriggered]);
+  }, []);
 
   return (
     <section
@@ -102,10 +102,8 @@ export function LeadershipSection() {
             const isFromLeft = index % 2 === 0; // Even rows from left, odd rows from right
             const delayMs = index * 120;
 
-            let rowClass = styles.initialHidden;
-            if (reduced) {
-              rowClass = '';
-            } else if (isTriggered) {
+            let rowClass = '';
+            if (!reduced && isTriggered) {
               rowClass = isFromLeft ? styles.animateFromLeft : styles.animateFromRight;
             }
 
@@ -152,7 +150,7 @@ export function LeadershipSection() {
         {/* Google Drive Repository Link for All Certificates with Perched Sparrow */}
         <div ref={footerRef} className={styles.driveFooter}>
           <div className={styles.driveButtonWrap}>
-            <SparrowBird trigger={birdTrigger} />
+            <SparrowBird trigger={birdTrigger} active={isInView} />
             <a
               href="https://drive.google.com/drive/folders/1ugIqPA7SVXRZmXlh6HnrGdqVUFpoHeaw?usp=sharing"
               target="_blank"

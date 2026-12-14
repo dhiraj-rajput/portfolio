@@ -4,7 +4,7 @@ import styles from './MarqueeDemo.module.css';
 
 /**
  * Technology stack from Dhiraj Rajput's resume (Celery and Java removed as requested).
- * Renders PNG images from public/tech/{id}.png, with automatic fallback to public/tech/{id}.svg.
+ * Renders SVG icons from public/tech/{id}.svg.
  * Dark monochrome logos (Next.js, GitHub, Flask, Express, Kafka, WordPress) are inverted to white in dark theme.
  * Wrapped in individual divs with prominent borders for clean visual definition.
  */
@@ -64,11 +64,12 @@ export function MarqueeDemo() {
               <div className={styles.techCard}>
                 <img
                   src={assetUrl(`tech/${tech.id}.svg`)}
-                  alt={`${tech.name} logo`}
+                  alt=""
                   className={`${styles.techLogo} ${darkClass}`}
                   data-keep-filter={tech.darkMode ? '1' : undefined}
                   width={28}
                   height={28}
+                  loading="lazy"
                   decoding="async"
                 />
                 <span className={styles.techName}>{tech.name}</span>

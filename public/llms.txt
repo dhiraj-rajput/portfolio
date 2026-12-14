@@ -1,6 +1,7 @@
 # Dhiraj Rajput - Portfolio & Knowledge Base
 
 > Cybersecurity & Full-Stack Engineer. Published Researcher in Springer Nature. MIT-WPU Pune, India.
+> Updated: 2026-12-14
 
 ## Executive Summary
 Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune, Maharashtra, India. He builds distributed backend services in Go and Python, responsive frontends in React 19 and TypeScript, and published peer-reviewed assistive technology research combining computer vision with LLMs for real-time blind navigation in Springer Nature (Cureus Journal of Computer Science).
@@ -50,6 +51,20 @@ Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune,
   - Junior Cybersecurity Analyst Career Path (Cisco)
   - DevConf 2025 Speaker
 
+## Dedicated Pages
+### Project Case Studies
+- **Neo-Analytics:** https://djphantom.tech/projects/neo-analytics/
+- **BidForge:** https://djphantom.tech/projects/bidforge/
+- **Blind Navigation CV & LLM Wearable:** https://djphantom.tech/projects/blind-navigation-cv/
+- **RakshaNetra:** https://djphantom.tech/projects/raksha-netra/
+- **Omniscient:** https://djphantom.tech/projects/omniscient/
+- **RIFT (Remote Intrusion Framework):** https://djphantom.tech/projects/rift/
+
+### Research & Publications
+- **Real-Time Blind Navigation (Springer Nature Paper):** https://djphantom.tech/research/blind-navigation-paper/
+- **RakshaNetra (Client-Edge PII Redaction):** https://djphantom.tech/research/rakshanetra/
+- **BidForge (Multi-Agent RFP Intelligence):** https://djphantom.tech/research/bidforge/
+
 ## Machine-Readable Resources
 - **Full Technical Dossier:** https://djphantom.tech/llms-full.txt
 - **Plain-Text Profile:** https://djphantom.tech/about.txt
@@ -57,7 +72,7 @@ Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune,
 
 ## Contact Information
 - **Email:** rajputdhiraj1010@gmail.com
-- **LinkedIn:** https://linkedin.com/in/dhiraj-rajput-
+- **LinkedIn:** https://www.linkedin.com/in/dhiraj-rajput-
 - **GitHub:** https://github.com/dhiraj-rajput
 - **WhatsApp:** https://wa.me/917972742879
 - **Portfolio Website:** https://djphantom.tech/

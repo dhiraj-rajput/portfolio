@@ -5,7 +5,7 @@
 User-agent: *
 Allow: /
 # Artwork files are not for indexing or reuse
-Disallow: /art/*.webp$
+Disallow: /art/
 
 # OpenAI Search & Assistants
 User-agent: OAI-SearchBot

@@ -67,15 +67,6 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.initialHidden .itemContent {
-  opacity: 0;
-  transform: translateX(-30px);
-}
-
-.initialHidden .animalRoller {
-  opacity: 0;
-}
-
 /* Animal Roller container stationed OUTSIDE the card div in the outer margins! */
 .animalRoller {
   position: absolute;
@@ -83,6 +74,7 @@
   margin-top: -19px;
   width: 38px;
   height: 38px;
+  opacity: 0;
   pointer-events: none;
   z-index: 10;
   display: flex;
@@ -250,110 +242,6 @@
   }
 }
 
-/* ====================================================
-   EXIT CHOREOGRAPHY (Scrolled out of bounds or Reset)
-   Animal rolls back in, takes row back, and rolls off!
-   ==================================================== */
-.animateExitLeft .animalRoller {
-  animation: rollRetrieveLeft 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.animateExitLeft .itemContent {
-  animation: brickRetractLeft 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.animateExitRight .animalRoller {
-  animation: rollRetrieveRight 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.animateExitRight .itemContent {
-  animation: brickRetractRight 0.95s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-@keyframes rollRetrieveLeft {
-  0% {
-    transform: translateX(-120px) rotate(-360deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-    transform: translateX(-10px) rotate(0deg);
-  }
-  42% {
-    transform: translateX(12px) scale(1.12, 0.88) rotate(45deg);
-    opacity: 1;
-  }
-  68% {
-    transform: translateX(-55px) rotate(-180deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-140px) rotate(-360deg);
-    opacity: 0;
-  }
-}
-
-@keyframes brickRetractLeft {
-  0% {
-    transform: translateX(0px);
-    opacity: 1;
-  }
-  38% {
-    transform: translateX(3px);
-    opacity: 1;
-  }
-  68% {
-    transform: translateX(-50px);
-    opacity: 0.5;
-  }
-  100% {
-    transform: translateX(-110px);
-    opacity: 0;
-  }
-}
-
-@keyframes rollRetrieveRight {
-  0% {
-    transform: translateX(120px) rotate(360deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-    transform: translateX(10px) rotate(0deg);
-  }
-  42% {
-    transform: translateX(-12px) scale(1.12, 0.88) rotate(-45deg);
-    opacity: 1;
-  }
-  68% {
-    transform: translateX(55px) rotate(180deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(140px) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-@keyframes brickRetractRight {
-  0% {
-    transform: translateX(0px);
-    opacity: 1;
-  }
-  38% {
-    transform: translateX(-3px);
-    opacity: 1;
-  }
-  68% {
-    transform: translateX(50px);
-    opacity: 0.5;
-  }
-  100% {
-    transform: translateX(110px);
-    opacity: 0;
-  }
-}
-
 /* Each item row content */
 .itemContent {
   display: grid;
@@ -445,13 +333,6 @@
   width: 100%;
   height: 100%;
   animation: sparrowIdle 4.5s ease-in-out infinite;
-}
-
-.perchedFacing {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 50%;
 }
 
 /* Sparrow Flying In (Diagonal Swoop from upper-left sky down to the button) */
@@ -741,11 +622,8 @@
 }
 
 /* Reduced motion: every row stays immediately visible and decorative movers hide cleanly */
-:global(html[data-motion="reduced"]) .initialHidden .itemContent,
 :global(html[data-motion="reduced"]) .animateFromLeft .itemContent,
-:global(html[data-motion="reduced"]) .animateFromRight .itemContent,
-:global(html[data-motion="reduced"]) .animateExitLeft .itemContent,
-:global(html[data-motion="reduced"]) .animateExitRight .itemContent {
+:global(html[data-motion="reduced"]) .animateFromRight .itemContent {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;

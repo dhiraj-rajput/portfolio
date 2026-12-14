@@ -637,6 +637,10 @@
   opacity: 0;
 }
 
+.gamepadActive .rumbleWaves {
+  opacity: 1;
+}
+
 .gamepadActive .gamepadSvg {
   animation: hapticRumbleAnim 0.16s ease-in-out infinite alternate;
 }

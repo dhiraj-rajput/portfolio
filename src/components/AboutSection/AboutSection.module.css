@@ -566,11 +566,6 @@
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.cardSubmerged {
-  opacity: 0;
-  transform: translate3d(0, 36px, 0) scale(0.96);
-}
-
 .cardCarried {
   animation:
     cardTideRide 1.15s cubic-bezier(0.2, 0.85, 0.3, 1) var(--card-tide-delay) forwards,

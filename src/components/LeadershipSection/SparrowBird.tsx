@@ -110,14 +110,17 @@ function BirdSvg({ isFlying, hasLanded }: { isFlying: boolean; hasLanded: boolea
  * 4. Pushes off and flies away climbing diagonally into the sky off-screen
  * 5. Automatically loops back after 2.5 seconds and can also be replayed on click!
  */
-export function SparrowBird({ trigger }: { trigger: number }) {
+export function SparrowBird({ trigger, active = true }: { trigger: number; active?: boolean }) {
   const reduced = useMotionReduced();
   const [phase, setPhase] = useState<BirdPhase>('hidden');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (reduced) {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (reduced || !active) {
       timerRef.current = setTimeout(() => setPhase('hidden'), 0);
       return () => {
         if (timerRef.current) clearTimeout(timerRef.current);
@@ -129,9 +132,10 @@ export function SparrowBird({ trigger }: { trigger: number }) {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [trigger, reduced]);
+  }, [trigger, reduced, active]);
 
   const handleFlyInEnd = () => {
+    if (reduced || !active) return;
     setPhase('perched');
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
@@ -140,6 +144,7 @@ export function SparrowBird({ trigger }: { trigger: number }) {
   };
 
   const handleFlyOutEnd = () => {
+    if (reduced || !active) return;
     setPhase('gone');
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
@@ -147,7 +152,7 @@ export function SparrowBird({ trigger }: { trigger: number }) {
     }, 2500);
   };
 
-  if (reduced || phase === 'hidden' || phase === 'gone') {
+  if (reduced || !active || phase === 'hidden' || phase === 'gone') {
     return null;
   }
 

@@ -6,7 +6,7 @@
  *
  * Features:
  * - Dynamic duration scaling based on travel distance
- * - Exact pixel alignment with live target tracking during scroll
+ * - Exact pixel alignment, re-resolving the final target offset on completion
  * - Non-blocking: cancels immediately if the user touches, wheels, or presses keys
  * - 0 external dependencies, pure 60/120fps requestAnimationFrame
  */
@@ -90,7 +90,7 @@ if (typeof window !== 'undefined') {
 export interface FlutterScrollOptions {
   /** Custom duration in milliseconds (if omitted, calculated dynamically from distance) */
   duration?: number;
-  /** Extra offset in pixels from the top of the viewport (defaults to 16px) */
+  /** Extra offset in pixels from the top of the viewport (defaults to sticky header height + 16px) */
   offset?: number;
   /** Callback fired when animation finishes smoothly */
   onComplete?: () => void;

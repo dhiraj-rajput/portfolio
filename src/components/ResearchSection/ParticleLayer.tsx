@@ -33,6 +33,8 @@ export function ParticleLayer({ handleRef }: { handleRef: Ref<ParticleHandle> })
       timers.current.add(t);
     },
     clear() {
+      timers.current.forEach(clearTimeout);
+      timers.current.clear();
       setParticles([]);
     },
   }));

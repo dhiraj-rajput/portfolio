@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { techDomains } from '../../data/experience';
 import { useMotionReduced } from '../../hooks/useMotionReduced';
 import styles from './TechExpertiseSection.module.css';
@@ -91,7 +91,6 @@ export function TechExpertiseSection() {
             <article
               key={domain.id}
               className={`${styles.card} ${styles[`card${index}`]}`}
-              style={{ '--card-idx': index } as React.CSSProperties}
             >
               <div className={styles.cardGlow} aria-hidden="true" />
 

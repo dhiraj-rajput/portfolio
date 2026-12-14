@@ -16,7 +16,10 @@ export function Hero() {
     <section id="home" className={styles.hero} aria-label="Introduction">
       <div className={styles.glow} aria-hidden="true" />
       <h1 className={styles.title}>
-        Cybersecurity &amp; <span style={{ whiteSpace: 'nowrap' }}>Full-Stack</span> Engineer
+        <span className={styles.eyebrow}>Dhiraj Rajput</span>
+        <span className={styles.titleMain}>
+          Cybersecurity &amp; <span style={{ whiteSpace: 'nowrap' }}>Full-Stack</span> Engineer
+        </span>
       </h1>
       <div className={styles.copy}>
         <p id="hero-summary" className={styles.description}>
@@ -26,7 +29,7 @@ export function Hero() {
           <Button
             href="#projects"
             variant="primary"
-            icon={<ArrowUpRightIcon width={20} height={20} />}
+            icon={<ArrowUpRightIcon width={20} height={20} aria-hidden="true" />}
             onClick={(e) => handleCtaClick(e, "#projects")}
           >
             Explore Projects

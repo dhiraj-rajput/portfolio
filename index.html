@@ -11,10 +11,11 @@
     ══════════════════════════════════════════════════════ -->
     <script>
       (function () {
-        document.documentElement.setAttribute('data-loading', '1');
+        if (location.pathname === '/' || location.pathname === '/index.html') document.documentElement.setAttribute('data-loading', '1');
         try { if (localStorage.getItem('perf-tier') === 'low') document.documentElement.setAttribute('data-perf', 'low'); } catch (e) {}
         try {
-          localStorage.removeItem('motion');
+          var m = localStorage.getItem('motion');
+          if (m === 'reduced' || m === 'full') document.documentElement.setAttribute('data-motion', m);
           var t = localStorage.getItem('theme');
           if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', t);
@@ -23,14 +24,8 @@
     </script>
 
     <!-- ══════════════════════════════════════════════════════
-         PRIMARY SEO META TAGS
+         PRIMARY SEO META TAGS (per-route title, description, canonical injected via <Head>)
     ══════════════════════════════════════════════════════ -->
-    <title>Dhiraj Rajput | Cybersecurity &amp; Full-Stack Engineer Portfolio</title>
-    <meta name="title" content="Dhiraj Rajput | Cybersecurity &amp; Full-Stack Engineer Portfolio" />
-    <meta
-      name="description"
-      content="Dhiraj Rajput Portfolio - Cybersecurity &amp; Full-Stack Engineer based in Pune, India. Published researcher in Springer Nature (Computer Vision &amp; LLMs). Building Go and Python distributed systems, real-time Kafka/Spark pipelines, and React applications."
-    />
     <meta name="author" content="Dhiraj Rajput" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -38,56 +33,39 @@
     <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://djphantom.tech/" />
-
     <!-- ══════════════════════════════════════════════════════
          AI / LLM CONTEXT DISCOVERY (GEO 2026 STANDARD)
     ══════════════════════════════════════════════════════ -->
-    <link rel="describedby" type="text/markdown" title="LLM Context Summary" href="./llms.txt" />
-    <link rel="alternate" type="text/markdown" title="Full LLM Portfolio Knowledge Base" href="./llms-full.txt" />
-    <link rel="author" type="text/plain" href="./about.txt" />
+    <link rel="describedby" type="text/markdown" title="LLM Context Summary" href="https://djphantom.tech/llms.txt" />
+    <link rel="alternate" type="text/markdown" title="Full LLM Portfolio Knowledge Base" href="https://djphantom.tech/llms-full.txt" />
+    <link rel="author" type="text/plain" href="https://djphantom.tech/about.txt" />
 
     <!-- ══════════════════════════════════════════════════════
          IDENTITY VERIFICATION & ENTITY LINKING (AEO / GEO)
     ══════════════════════════════════════════════════════ -->
-    <link rel="me" href="https://linkedin.com/in/dhiraj-rajput-" />
+    <link rel="me" href="https://www.linkedin.com/in/dhiraj-rajput-" />
     <link rel="me" href="https://github.com/dhiraj-rajput" />
 
     <!-- ══════════════════════════════════════════════════════
-         OPEN GRAPH (LinkedIn, WhatsApp, Facebook, Slack previews)
+         OPEN GRAPH (site-wide defaults; route-specific og:type/title/description/url via <Head>)
     ══════════════════════════════════════════════════════ -->
-    <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Dhiraj Rajput Portfolio" />
-    <meta property="og:title" content="Dhiraj Rajput Portfolio" />
-    <meta
-      property="og:description"
-      content="Building distributed systems, real-time Kafka/Spark pipelines, and AI security tooling. Published researcher in Springer Nature. MIT-WPU Pune."
-    />
     <meta property="og:image" content="https://djphantom.tech/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Dhiraj Rajput - Cybersecurity &amp; Full-Stack Engineer" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:url" content="https://djphantom.tech/" />
     <meta property="og:locale" content="en_US" />
     <meta property="profile:first_name" content="Dhiraj" />
     <meta property="profile:last_name" content="Rajput" />
     <meta property="profile:username" content="dhiraj-rajput" />
 
     <!-- ══════════════════════════════════════════════════════
-         TWITTER / X CARD
+         TWITTER / X CARD (route-specific title/description via <Head>)
     ══════════════════════════════════════════════════════ -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@dhirajrajput" />
-    <meta name="twitter:creator" content="@dhirajrajput" />
-    <meta name="twitter:title" content="Dhiraj Rajput Portfolio" />
-    <meta
-      name="twitter:description"
-      content="Building distributed systems, real-time Kafka/Spark pipelines, and AI security tooling. Published researcher in Springer Nature."
-    />
     <meta name="twitter:image" content="https://djphantom.tech/og.png" />
-    <meta name="twitter:image:alt" content="Dhiraj Rajput profile photo" />
+    <meta name="twitter:image:alt" content="Dhiraj Rajput — Cybersecurity &amp; Full-Stack Engineer Portfolio" />
 
     <!-- ══════════════════════════════════════════════════════
          UNIFIED @GRAPH JSON-LD STRUCTURED DATA (SEO, AEO & GEO)
@@ -102,6 +80,7 @@
       "@id": "https://djphantom.tech/#website",
       "url": "https://djphantom.tech/",
       "name": "Dhiraj Rajput Portfolio",
+      "alternateName": ["Dhiraj Rajput", "djphantom.tech", "DJ Phantom"],
       "description": "Official portfolio, peer-reviewed research, and open-source software of Dhiraj Rajput.",
       "inLanguage": "en-US",
       "publisher": {
@@ -112,7 +91,7 @@
       "@type": "ProfilePage",
       "@id": "https://djphantom.tech/#profilepage",
       "dateCreated": "2026-01-01",
-      "dateModified": "2026-11-18",
+      "dateModified": "2026-12-14",
       "url": "https://djphantom.tech/",
       "name": "Dhiraj Rajput Portfolio",
       "description": "Personal portfolio of Dhiraj Rajput, Cybersecurity & Full-Stack Engineer and published researcher in Springer Nature.",
@@ -244,9 +223,8 @@
         "url": "https://orbitavanyatech.com/"
       },
       "sameAs": [
-        "https://linkedin.com/in/dhiraj-rajput-",
-        "https://github.com/dhiraj-rajput",
-        "https://doi.org/10.7759/s44389-026-00265-x"
+        "https://www.linkedin.com/in/dhiraj-rajput-",
+        "https://github.com/dhiraj-rajput"
       ]
     },
     {
@@ -266,10 +244,13 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/neo-project",
             "programmingLanguage": [
-              "Python",
+              "Python"
+            ],
+            "keywords": [
               "Apache Kafka",
               "Apache Spark",
-              "TimescaleDB"
+              "TimescaleDB",
+              "Grafana"
             ],
             "description": "Real-time astronomical telemetry pipeline processing NASA NeoWs data with Apache Kafka, Spark, and TimescaleDB."
           }
@@ -285,8 +266,12 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/BidForge",
             "programmingLanguage": [
-              "Python",
-              "FastAPI"
+              "Python"
+            ],
+            "keywords": [
+              "FastAPI",
+              "Multi-Agent LLMs",
+              "AWS S3"
             ],
             "description": "Multi-agent LLM pipeline that parses RFP documents, extracts compliance matrices, and drafts enterprise proposals."
           }
@@ -302,8 +287,12 @@
             },
             "codeRepository": "https://github.com/dhiraj-rajput/rakshak-pii",
             "programmingLanguage": [
-              "Python",
-              "FastAPI"
+              "Python"
+            ],
+            "keywords": [
+              "FastAPI",
+              "PII Redaction",
+              "LLM Security"
             ],
             "description": "Client-edge privacy proxy that intercepts and redacts credentials and PII before prompts reach external LLMs."
           }
@@ -320,9 +309,13 @@
             "codeRepository": "https://github.com/dhiraj-rajput/Omniscient",
             "programmingLanguage": [
               "Python",
+              "TypeScript"
+            ],
+            "keywords": [
               "Django",
               "React",
-              "TypeScript"
+              "LLaMA",
+              "WebSockets"
             ],
             "description": "Collaborative task and workflow platform with local LLaMA triage, RBAC, and real-time WebSockets."
           }
@@ -339,8 +332,11 @@
             "codeRepository": "https://github.com/dhiraj-rajput/rift-agent",
             "programmingLanguage": [
               "Go",
-              "Python",
-              "Django",
+              "Python"
+            ],
+            "keywords": [
+              "Django REST",
+              "Celery",
               "Redis"
             ],
             "description": "Security operations and intrusion simulation platform built with Go agents, Django REST, Celery, and Redis queues."
@@ -350,17 +346,19 @@
           "@type": "ListItem",
           "position": 6,
           "item": {
-            "@type": "SoftwareSourceCode",
+            "@type": "TechArticle",
             "name": "Integrating Computer Vision & LLMs for Real-Time Blind Navigation",
             "author": {
               "@id": "https://djphantom.tech/#person"
             },
             "url": "https://doi.org/10.7759/s44389-026-00265-x",
-            "programmingLanguage": [
+            "keywords": [
               "Python",
               "OpenCV",
               "LLMs",
-              "Raspberry Pi"
+              "Raspberry Pi",
+              "Computer Vision",
+              "Assistive Technology"
             ],
             "description": "Springer Nature published wearable combining Raspberry Pi edge vision and LLMs for obstacle navigation."
           }
@@ -372,7 +370,7 @@
     </script>
 
     <!-- ══════════════════════════════════════════════════════
-         FAVICONS (Relative paths for GitHub Pages subpath compatibility)
+         FAVICONS AND WEB APP MANIFEST
     ══════════════════════════════════════════════════════ -->
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -384,47 +382,7 @@
   <body>
     <div id="root"></div>
 
-    <!-- Static Semantic Fallback for Non-JS AI Crawlers & Answer Engines (GEO / AEO) -->
-    <noscript>
-      <style>[role="status"]{display:none!important}</style>
-      <main style="max-width: 900px; margin: 0 auto; padding: 2rem; font-family: system-ui, sans-serif; line-height: 1.6;">
-        <header>
-          <h1>Dhiraj Rajput - Cybersecurity &amp; Full-Stack Engineer</h1>
-          <p>
-            Dhiraj Rajput is a software engineer and published researcher based in Pune, India (B.Tech CSE - Cybersecurity &amp; Forensics at MIT-WPU, 8.87 CGPA). He builds distributed systems in Go and Python, streaming telemetry pipelines with Apache Kafka and TimescaleDB, and responsive React/TypeScript web applications.
-          </p>
-        </header>
-        <section>
-          <h2>Peer-Reviewed Publication</h2>
-          <p>
-            <strong>Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation</strong> - Published in <em>Cureus Journal of Computer Science (Springer Nature, 2026)</em>. <a href="https://doi.org/10.7759/s44389-026-00265-x">DOI: 10.7759/s44389-026-00265-x</a>. Achieved 0.6s wake-word latency, 93% speech accuracy, and 88% obstacle detection accuracy.
-          </p>
-        </section>
-        <section>
-          <h2>Experience</h2>
-          <p><strong>Software Engineer Intern - OrbitAvanya Tech LLP</strong> (Jul 2026 - Dec 2026, Pune, India): Built Winbidai (multi-tenant AI RFP engine), Leadorbit (self-hosted B2B outreach automation), and Mind Elevate (enterprise wellbeing platform).</p>
-        </section>
-        <section>
-          <h2>Featured Open-Source Projects</h2>
-          <ul>
-            <li><strong>Neo-Analytics</strong>: Real-time NASA astronomical telemetry pipeline using Apache Kafka, Spark, TimescaleDB, and Grafana (<a href="https://github.com/dhiraj-rajput/neo-project">GitHub</a>).</li>
-            <li><strong>RakshaNetra</strong>: Client-edge PII redaction proxy for LLMs built with Python and FastAPI (<a href="https://github.com/dhiraj-rajput/rakshak-pii">GitHub</a>).</li>
-            <li><strong>RIFT (Remote Intrusion Framework)</strong>: Security operations and intrusion simulation framework using Go, Django REST, Celery, and Redis (<a href="https://github.com/dhiraj-rajput/rift-agent">GitHub</a>).</li>
-            <li><strong>BidForge</strong>: Multi-agent LLM proposal engine with FastAPI and AWS S3 (<a href="https://github.com/dhiraj-rajput/BidForge">GitHub</a>).</li>
-            <li><strong>Omniscient</strong>: Real-time workflow platform with local LLaMA triage and WebSockets (<a href="https://github.com/dhiraj-rajput/Omniscient">GitHub</a>).</li>
-          </ul>
-        </section>
-        <section>
-          <h2>Contact &amp; Links</h2>
-          <ul>
-            <li>Email: <a href="mailto:rajputdhiraj1010@gmail.com">rajputdhiraj1010@gmail.com</a></li>
-            <li>GitHub: <a href="https://github.com/dhiraj-rajput">github.com/dhiraj-rajput</a></li>
-            <li>LinkedIn: <a href="https://linkedin.com/in/dhiraj-rajput-">linkedin.com/in/dhiraj-rajput-</a></li>
-            <li>LLM Summary: <a href="./llms.txt">llms.txt</a> | <a href="./llms-full.txt">llms-full.txt</a></li>
-          </ul>
-        </section>
-      </main>
-    </noscript>
+    <noscript><style>[role="status"]{display:none!important}</style></noscript>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>

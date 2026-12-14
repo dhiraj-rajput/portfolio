@@ -1,9 +1,16 @@
 const CLIENT_ID_KEY = 'sketchbook_cid';
 
+let cachedClientId: string | null = null;
 let cachedDeviceHashPromise: Promise<string> | null = null;
 
 function fallbackClientId(): string {
   return `cid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function generateClientId(): string {
+  return typeof window.crypto?.randomUUID === 'function'
+    ? window.crypto.randomUUID()
+    : fallbackClientId();
 }
 
 /**
@@ -12,19 +19,22 @@ function fallbackClientId(): string {
  */
 export function getOrCreateClientId(): string {
   if (typeof window === 'undefined') return 'ssr-client';
+  if (cachedClientId) return cachedClientId;
   try {
     const existing = window.localStorage.getItem(CLIENT_ID_KEY);
     if (existing && /^[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
+      cachedClientId = existing;
       return existing;
     }
-    const created =
-      typeof window.crypto?.randomUUID === 'function'
-        ? window.crypto.randomUUID()
-        : fallbackClientId();
+    const created = generateClientId();
+    cachedClientId = created;
     window.localStorage.setItem(CLIENT_ID_KEY, created);
     return created;
   } catch {
-    return fallbackClientId();
+    if (!cachedClientId) {
+      cachedClientId = generateClientId();
+    }
+    return cachedClientId;
   }
 }
 

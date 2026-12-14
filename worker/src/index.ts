@@ -5,7 +5,7 @@ export interface Env {
 }
 
 const VALID_PIECES = new Set(['arceus', 'darkrai', 'latias', 'moltres', 'sheet', 'trainer']);
-const MAX_VOTES_PER_IP_UA_PER_PIECE = 8;
+const MAX_VOTES_PER_IP_PER_PIECE = 8;
 
 type ToggleAction = 'like' | 'unlike';
 
@@ -35,13 +35,15 @@ function resolveCorsOrigin(request: Request, env: Env): string | null {
   return null;
 }
 
-function buildHeaders(corsOrigin: string | null): Record<string, string> {
+function buildHeaders(corsOrigin: string | null, includeContentType = true): Record<string, string> {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
   };
+  if (includeContentType) {
+    headers['Content-Type'] = 'application/json; charset=utf-8';
+  }
   if (corsOrigin) {
     headers['Access-Control-Allow-Origin'] = corsOrigin;
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
@@ -170,20 +172,14 @@ async function handleToggleLike(
   const deviceHash = body.deviceHash;
 
   if (action === 'unlike') {
-    const delResult = await env.DB.prepare(
-      'DELETE FROM art_votes WHERE piece_id = ? AND (client_id = ? OR device_hash = ?)',
-    )
-      .bind(pieceId, clientId, deviceHash)
-      .run();
-
-    const deletedCount = delResult.meta.changes ?? 0;
-    if (deletedCount > 0) {
-      await env.DB.prepare(
-        'UPDATE art_counts SET likes = MAX(0, likes - ?) WHERE piece_id = ?',
-      )
-        .bind(deletedCount, pieceId)
-        .run();
-    }
+    await env.DB.batch([
+      env.DB.prepare(
+        'DELETE FROM art_votes WHERE piece_id = ? AND (client_id = ? OR device_hash = ?)',
+      ).bind(pieceId, clientId, deviceHash),
+      env.DB.prepare(
+        'INSERT INTO art_counts (piece_id, likes) VALUES (?, (SELECT COUNT(*) FROM art_votes WHERE piece_id = ?)) ON CONFLICT(piece_id) DO UPDATE SET likes = (SELECT COUNT(*) FROM art_votes WHERE piece_id = ?)',
+      ).bind(pieceId, pieceId, pieceId),
+    ]);
 
     const count = await getPieceCount(env.DB, pieceId);
     return jsonResponse({ pieceId, count, liked: false }, 200, corsOrigin);
@@ -202,16 +198,15 @@ async function handleToggleLike(
   }
 
   const ip = request.headers.get('CF-Connecting-IP') ?? '0.0.0.0';
-  const ua = request.headers.get('User-Agent') ?? '';
-  const ipUaHash = await hmacSha256Hex(`${ip}|${ua}`, env.IP_SALT ?? 'local-dev-salt');
+  const ipHash = await hmacSha256Hex(ip, env.IP_SALT ?? 'local-dev-salt');
 
   const networkCountRow = await env.DB.prepare(
     'SELECT COUNT(*) AS total FROM art_votes WHERE piece_id = ? AND ip_ua_hash = ?',
   )
-    .bind(pieceId, ipUaHash)
+    .bind(pieceId, ipHash)
     .first<{ total: number }>();
 
-  if ((networkCountRow?.total ?? 0) >= MAX_VOTES_PER_IP_UA_PER_PIECE) {
+  if ((networkCountRow?.total ?? 0) >= MAX_VOTES_PER_IP_PER_PIECE) {
     return jsonResponse(
       { error: 'Too many likes from this network signature' },
       429,
@@ -219,20 +214,16 @@ async function handleToggleLike(
     );
   }
 
-  // INSERT OR IGNORE protects against concurrent double-click race conditions via UNIQUE indexes
-  const insertResult = await env.DB.prepare(
-    'INSERT OR IGNORE INTO art_votes (piece_id, client_id, device_hash, ip_ua_hash) VALUES (?, ?, ?, ?)',
-  )
-    .bind(pieceId, clientId, deviceHash, ipUaHash)
-    .run();
-
-  if ((insertResult.meta.changes ?? 0) > 0) {
-    await env.DB.prepare(
-      'INSERT INTO art_counts (piece_id, likes) VALUES (?, 1) ON CONFLICT(piece_id) DO UPDATE SET likes = likes + 1',
-    )
-      .bind(pieceId)
-      .run();
-  }
+  // Atomically insert vote (INSERT OR IGNORE guards concurrent double-clicks via UNIQUE indexes)
+  // and recalculate art_counts.likes from art_votes so counts never drift out of sync
+  await env.DB.batch([
+    env.DB.prepare(
+      'INSERT OR IGNORE INTO art_votes (piece_id, client_id, device_hash, ip_ua_hash) VALUES (?, ?, ?, ?)',
+    ).bind(pieceId, clientId, deviceHash, ipHash),
+    env.DB.prepare(
+      'INSERT INTO art_counts (piece_id, likes) VALUES (?, (SELECT COUNT(*) FROM art_votes WHERE piece_id = ?)) ON CONFLICT(piece_id) DO UPDATE SET likes = (SELECT COUNT(*) FROM art_votes WHERE piece_id = ?)',
+    ).bind(pieceId, pieceId, pieceId),
+  ]);
 
   const count = await getPieceCount(env.DB, pieceId);
   return jsonResponse({ pieceId, count, liked: true }, 200, corsOrigin);
@@ -243,7 +234,7 @@ export default {
     const corsOrigin = resolveCorsOrigin(request, env);
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: buildHeaders(corsOrigin) });
+      return new Response(null, { status: 204, headers: buildHeaders(corsOrigin, false) });
     }
 
     // Reject cross-origin requests from unauthorized origins in browsers
@@ -260,7 +251,12 @@ export default {
       }
 
       if (request.method === 'POST' && path.startsWith('/likes/')) {
-        const pieceId = decodeURIComponent(path.slice('/likes/'.length));
+        let pieceId: string;
+        try {
+          pieceId = decodeURIComponent(path.slice('/likes/'.length));
+        } catch {
+          return jsonResponse({ error: 'Invalid artwork id encoding' }, 400, corsOrigin);
+        }
         return await handleToggleLike(request, env, pieceId, corsOrigin);
       }
 

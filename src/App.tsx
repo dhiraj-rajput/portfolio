@@ -1,3 +1,4 @@
+import { Head } from 'vite-react-ssg';
 import { LoadingScreen } from './components/LoadingScreen/LoadingScreen';
 import { Navbar } from './components/Navbar/Navbar';
 import { Hero } from './components/Hero/Hero';
@@ -26,6 +27,26 @@ function App() {
 
   return (
     <>
+      <Head>
+        <title>Dhiraj Rajput | Cybersecurity &amp; Full-Stack Engineer Portfolio</title>
+        <meta
+          name="description"
+          content="Dhiraj Rajput — Cybersecurity & Full-Stack Engineer in Pune. Springer Nature researcher building Go, Python, Kafka/Spark pipelines & React applications."
+        />
+        <link rel="canonical" href="https://djphantom.tech/" />
+        <meta property="og:type" content="profile" />
+        <meta property="og:title" content="Dhiraj Rajput | Cybersecurity & Full-Stack Engineer" />
+        <meta
+          property="og:description"
+          content="Building distributed systems, real-time Kafka/Spark pipelines, and AI security tooling. Published researcher in Springer Nature. MIT-WPU Pune."
+        />
+        <meta property="og:url" content="https://djphantom.tech/" />
+        <meta name="twitter:title" content="Dhiraj Rajput | Cybersecurity & Full-Stack Engineer" />
+        <meta
+          name="twitter:description"
+          content="Building distributed systems, real-time Kafka/Spark pipelines, and AI security tooling. Published researcher in Springer Nature."
+        />
+      </Head>
       <a href="#main" className={styles.skipLink}>
         Skip to content
       </a>
@@ -33,25 +54,27 @@ function App() {
       <div className={styles.page} data-page>
         <div className={styles.backgroundGrid} aria-hidden="true" />
         <Navbar />
-        <Hero />
-        <TechStack />
+        <main id="main" tabIndex={-1}>
+          <Hero />
+          <TechStack />
 
-        {/* Meteor shower zone: covers from About through Contact */}
-        <div className={styles.meteorZone} data-pause-offscreen>
-          <MeteorShower count={18} />
+          {/* Meteor shower zone: covers from About through Contact */}
+          <div className={styles.meteorZone} data-pause-offscreen>
+            <MeteorShower count={18} />
 
-          <main id="main" tabIndex={-1} className={styles.sections}>
-            <AboutSection />
-            <ExperienceSection />
-            <TechExpertiseSection />
-            <ProjectsSection />
-            <ResearchSection />
-            <LeadershipSection />
-            <BeyondSection />
-            <ArtSection />
-            <ContactSection />
-          </main>
-        </div>
+            <div className={styles.sections}>
+              <AboutSection />
+              <ExperienceSection />
+              <TechExpertiseSection />
+              <ProjectsSection />
+              <ResearchSection />
+              <LeadershipSection />
+              <BeyondSection />
+              <ArtSection />
+              <ContactSection />
+            </div>
+          </div>
+        </main>
 
         <Footer />
         <ScrollToTop />

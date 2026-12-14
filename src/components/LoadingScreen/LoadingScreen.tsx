@@ -13,6 +13,10 @@ const GROW_MS = 800;
 const FADE_MS = 300;
 /** Safety cap so a slow font request can never block the page. */
 const FONT_WAIT_MAX_MS = 2500;
+/** Safety cap so a stalled logo load/decode can never permanently lock the page. */
+const LOGO_WAIT_MAX_MS = 1500;
+/** Module-level guard so navigating back to "/" from subpages does not replay the intro. */
+let introPlayed = false;
 
 /**
  * Logo intro:
@@ -24,35 +28,58 @@ const FONT_WAIT_MAX_MS = 2500;
  * compositor and never triggers layout or paint.
  */
 export function LoadingScreen() {
-  const [phase, setPhase] = useState<Phase>('flip');
-  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<Phase>(() => (introPlayed ? 'done' : 'flip'));
+  const [ready, setReady] = useState(() => introPlayed);
   const imgRef = useRef<HTMLImageElement>(null);
 
   // Start the flip only after the logo is loaded + decoded (no first-frame stutter).
   useEffect(() => {
+    if (introPlayed) return;
     const img = imgRef.current;
-    if (!img) return;
+    if (!img) {
+      setReady(true);
+      return;
+    }
     let alive = true;
-    const go = () => alive && setReady(true);
+    const go = () => {
+      if (!alive) return;
+      alive = false;
+      clearTimeout(fallbackTimer);
+      setReady(true);
+    };
+    const decodeAndGo = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(go, go);
+      } else {
+        go();
+      }
+    };
+    const fallbackTimer = setTimeout(go, LOGO_WAIT_MAX_MS);
     if (img.complete) {
-      img.decode().then(go, go);
+      decodeAndGo();
     } else {
-      img.addEventListener('load', () => img.decode().then(go, go), { once: true });
+      img.addEventListener('load', decodeAndGo, { once: true });
       img.addEventListener('error', go, { once: true });
     }
     return () => {
       alive = false;
+      clearTimeout(fallbackTimer);
+      img.removeEventListener('load', decodeAndGo);
+      img.removeEventListener('error', go);
     };
   }, []);
 
   // Page animations behind the overlay stay paused until the reveal (keeps the intro smooth).
   useEffect(() => {
-    if (phase === 'done') document.documentElement.removeAttribute('data-loading');
+    if (phase === 'done') {
+      introPlayed = true;
+      document.documentElement.removeAttribute('data-loading');
+    }
   }, [phase]);
   useEffect(() => () => document.documentElement.removeAttribute('data-loading'), []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || introPlayed) return;
     const flipMs = FLIP_MS;
     const growMs = GROW_MS;
 

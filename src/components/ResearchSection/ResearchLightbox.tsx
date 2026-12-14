@@ -240,26 +240,74 @@ export function ResearchLightbox({
     }
   };
 
+  const keyHandlersRef = useRef({
+    isVideo,
+    handleClose,
+    handleStep,
+    zoomIn,
+    zoomOut,
+    resetZoom,
+  });
+
+  useEffect(() => {
+    keyHandlersRef.current = {
+      isVideo,
+      handleClose,
+      handleStep,
+      zoomIn,
+      zoomOut,
+      resetZoom,
+    };
+  }, [isVideo, handleClose, handleStep, zoomIn, zoomOut, resetZoom]);
+
+  // Focus Close on open and restore opener focus on close (does not re-run on zoom changes)
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
+    const opener = openerRef.current;
+    return () => {
+      opener?.focus({ preventScroll: true });
+    };
+  }, [open, openerRef]);
+
+  useEffect(() => {
+    if (!open) return;
 
     const onKey = (e: KeyboardEvent) => {
+      const {
+        isVideo: currentIsVideo,
+        handleClose: close,
+        handleStep: step,
+        zoomIn: doZoomIn,
+        zoomOut: doZoomOut,
+        resetZoom: doResetZoom,
+      } = keyHandlersRef.current;
+
+      const target = e.target as HTMLElement | null;
+      const isVideoOrSliderTarget = Boolean(
+        target &&
+          (target.tagName === 'INPUT' ||
+            target.getAttribute('role') === 'slider' ||
+            target.closest('[role="slider"], [data-video-player]')),
+      );
+
       if (e.key === 'Escape') {
-        handleClose();
+        close();
       } else if (e.key === 'ArrowRight') {
-        handleStep(1);
+        if (isVideoOrSliderTarget) return;
+        step(1);
       } else if (e.key === 'ArrowLeft') {
-        handleStep(-1);
-      } else if (!isVideo && (e.key === '+' || e.key === '=')) {
+        if (isVideoOrSliderTarget) return;
+        step(-1);
+      } else if (!currentIsVideo && (e.key === '+' || e.key === '=')) {
         e.preventDefault();
-        zoomIn();
-      } else if (!isVideo && (e.key === '-' || e.key === '_')) {
+        doZoomIn();
+      } else if (!currentIsVideo && (e.key === '-' || e.key === '_')) {
         e.preventDefault();
-        zoomOut();
-      } else if (!isVideo && e.key === '0') {
+        doZoomOut();
+      } else if (!currentIsVideo && e.key === '0') {
         e.preventDefault();
-        resetZoom();
+        doResetZoom();
       } else if (e.key === 'Tab') {
         const container = lightboxRef.current;
         if (!container) return;
@@ -282,12 +330,10 @@ export function ResearchLightbox({
     };
 
     window.addEventListener('keydown', onKey);
-    const opener = openerRef.current;
     return () => {
       window.removeEventListener('keydown', onKey);
-      opener?.focus({ preventScroll: true });
     };
-  }, [open, isVideo, handleClose, handleStep, zoomIn, zoomOut, resetZoom, openerRef]);
+  }, [open]);
 
   if (!active || typeof document === 'undefined') return null;
 

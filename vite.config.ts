@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import type {} from 'vite-react-ssg'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -34,11 +35,15 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+          if (id.includes('node_modules/react')) {
             return 'react-vendor'
           }
         },
       },
     },
+  },
+  ssgOptions: {
+    dirStyle: 'nested',
+    concurrency: 1,
   },
 })

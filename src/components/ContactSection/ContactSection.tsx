@@ -41,13 +41,32 @@ export function ContactSection() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
     };
+
+    const fallbackCopy = () => {
+      if (typeof document === 'undefined') return;
+      const textarea = document.createElement('textarea');
+      textarea.value = email;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.pointerEvents = 'none';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (document.execCommand('copy')) {
+          markCopied();
+        }
+      } catch {
+        // Ignore if copy is blocked
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    };
+
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(email).then(markCopied, () => {
-        // Fallback if clipboard permission denied
-        markCopied();
-      });
+      navigator.clipboard.writeText(email).then(markCopied, fallbackCopy);
     } else {
-      markCopied();
+      fallbackCopy();
     }
   }, []);
 
@@ -139,11 +158,12 @@ export function ContactSection() {
     };
   }, [activeTargetIdx, isUserHovering, isInView, reduced, updateHandToCurrentTarget]);
 
-  // Keep hand aligned on window resize
+  // Keep hand aligned on window resize (only while in view and motion is enabled)
   useEffect(() => {
+    if (!isInView || reduced) return;
     window.addEventListener('resize', updateHandToCurrentTarget);
     return () => window.removeEventListener('resize', updateHandToCurrentTarget);
-  }, [updateHandToCurrentTarget]);
+  }, [isInView, reduced, updateHandToCurrentTarget]);
 
   return (
     <section id="contact" ref={sectionRef} className={styles.section} aria-label="Contact">
@@ -258,6 +278,23 @@ export function ContactSection() {
             >
               {copied ? 'Email Copied ✓' : 'Copy Email'}
             </button>
+            <span
+              role="status"
+              aria-live="polite"
+              style={{
+                position: 'absolute',
+                width: '1px',
+                height: '1px',
+                padding: 0,
+                margin: '-1px',
+                overflow: 'hidden',
+                clip: 'rect(0, 0, 0, 0)',
+                whiteSpace: 'nowrap',
+                border: 0,
+              }}
+            >
+              {copied ? 'Email address copied to clipboard' : ''}
+            </span>
           </div>
         </div>
 

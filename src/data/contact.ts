@@ -13,7 +13,7 @@ export const contactInfo = {
     href: 'https://wa.me/917972742879',
   },
   linkedin: {
-    url: 'https://linkedin.com/in/dhiraj-rajput-',
+    url: 'https://www.linkedin.com/in/dhiraj-rajput-',
     handle: 'linkedin.com/in/dhiraj-rajput-',
   },
   github: {

@@ -16,7 +16,6 @@ export const projects: Project[] = [
       'Visualizes orbital proximity and velocity metrics on real-time Grafana dashboards.',
     ],
     githubUrl: 'https://github.com/dhiraj-rajput/neo-project',
-    liveUrl: '#',
   },
   {
     id: 'bidforge',
@@ -33,7 +32,6 @@ export const projects: Project[] = [
       'Stores proposal artifacts in AWS S3 with role-scoped access policies.',
     ],
     githubUrl: 'https://github.com/dhiraj-rajput/BidForge',
-    liveUrl: '#',
   },
   {
     id: 'blind-navigation-cv',
@@ -67,7 +65,6 @@ export const projects: Project[] = [
       'Records local audit logs so teams can verify compliance without exposing payloads.',
     ],
     githubUrl: 'https://github.com/dhiraj-rajput/rakshak-pii',
-    liveUrl: '#',
   },
   {
     id: 'omniscient',
@@ -84,7 +81,6 @@ export const projects: Project[] = [
       'Cut API query latency by 40% through compound MongoDB indexing.',
     ],
     githubUrl: 'https://github.com/dhiraj-rajput/Omniscient',
-    liveUrl: '#',
   },
   {
     id: 'rift',
@@ -101,6 +97,5 @@ export const projects: Project[] = [
       'Logs auditable telemetry with idempotent REST endpoints and automatic retry circuits.',
     ],
     githubUrl: 'https://github.com/dhiraj-rajput/rift-agent',
-    liveUrl: '#',
   },
 ];

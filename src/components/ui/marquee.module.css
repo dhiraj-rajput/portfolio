@@ -1,6 +1,7 @@
 .marquee {
   position: relative;
   display: flex;
+  flex-direction: row;
   overflow: hidden;
   user-select: none;
   gap: 2rem;
@@ -41,14 +42,6 @@
   }
 }
 
-.horizontal {
-  flex-direction: row;
-}
-
-.vertical {
-  flex-direction: column;
-}
-
 .marqueeContent {
   display: flex;
   flex-shrink: 0;
@@ -56,19 +49,8 @@
   gap: 2rem;
   min-width: 100%;
   padding: 6px 0;
-}
-
-.horizontalContent {
   animation: scrollX var(--duration, 65s) linear infinite;
   will-change: transform;
-}
-
-.verticalContent {
-  animation: scrollY var(--duration, 65s) linear infinite;
-}
-
-.reverse {
-  animation-direction: reverse;
 }
 
 .pauseOnHover:hover .marqueeContent,
@@ -82,14 +64,5 @@
   }
   to {
     transform: translateX(calc(-100% - 2rem));
-  }
-}
-
-@keyframes scrollY {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(calc(-100% - 2rem));
   }
 }

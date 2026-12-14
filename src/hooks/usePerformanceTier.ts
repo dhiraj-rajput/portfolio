@@ -51,11 +51,19 @@ export function useAutoPerformanceTier(): void {
     let cancelled = false;
     const probe = window.setTimeout(() => {
       const frames: number[] = [];
-      let last = performance.now();
+      let last = 0;
       const tick = (now: number) => {
         if (cancelled) return;
-        if (!document.hidden) frames.push(now - last);
+        if (last === 0) {
+          last = now;
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+        const delta = now - last;
         last = now;
+        if (!document.hidden && delta > 0 && delta <= 250) {
+          frames.push(delta);
+        }
         if (frames.length < 90) {
           raf = requestAnimationFrame(tick);
           return;

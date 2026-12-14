@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, startTransition } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { MenuIcon, CloseIcon } from '../icons';
 import { navLinks } from '../../data/navLinks';
@@ -25,16 +26,37 @@ const SECTION_IDS = [
  * desktop expandable socials, and accessible mobile drawer.
  */
 export function Navbar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHomePage = location.pathname === '/';
+
   const [activeSection, setActiveSection] = useState<string>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<boolean>(true);
+  const navScrollRafRef = useRef<number | null>(null);
+
+  const resolveHref = (href: string) => {
+    if (isHomePage) return href;
+    return href === '#home' ? '/' : `/${href}`;
+  };
 
   // Active section tracking: section offsets are cached (no layout reads while scrolling)
   useEffect(() => {
+    if (!isHomePage) {
+      const routeSection = location.pathname.startsWith('/projects')
+        ? 'projects'
+        : location.pathname.startsWith('/research')
+          ? 'research'
+          : '';
+      startTransition(() => setActiveSection((prev) => (prev === routeSection ? prev : routeSection)));
+      return;
+    }
+
     let ticking = false;
+    let rafId: number | null = null;
     let tops: Array<{ id: string; top: number }> = [];
 
     const measure = () => {
@@ -47,6 +69,7 @@ export function Navbar() {
 
     const evaluateActiveSection = () => {
       ticking = false;
+      rafId = null;
       if (window.scrollY < 200) {
         startTransition(() => setActiveSection((prev) => (prev === 'home' ? prev : 'home')));
         return;
@@ -63,7 +86,7 @@ export function Navbar() {
     const handleScroll = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(evaluateActiveSection);
+        rafId = requestAnimationFrame(evaluateActiveSection);
       }
     };
 
@@ -79,8 +102,13 @@ export function Navbar() {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       resizeObserver.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (navScrollRafRef.current !== null) {
+        cancelAnimationFrame(navScrollRafRef.current);
+        navScrollRafRef.current = null;
+      }
     };
-  }, []);
+  }, [isHomePage, location.pathname]);
 
   // Auto-close the mobile drawer if viewport resizes across the desktop breakpoint
   useEffect(() => {
@@ -144,12 +172,18 @@ export function Navbar() {
     if (href.startsWith('#')) {
       e.preventDefault();
       const targetId = href.slice(1);
-      setActiveSection(targetId);
       const wasOpen = mobileMenuOpen;
       if (wasOpen) {
         restoreFocusRef.current = false;
         setMobileMenuOpen(false);
       }
+
+      if (!isHomePage) {
+        navigate(href === '#home' ? '/' : `/${href}`);
+        return;
+      }
+
+      setActiveSection(targetId);
 
       const runScroll = () => {
         if (targetId === 'home') {
@@ -161,7 +195,11 @@ export function Navbar() {
 
       // Defer one frame when closing drawer so useScrollLock unlocks overflow first
       if (wasOpen) {
-        requestAnimationFrame(runScroll);
+        if (navScrollRafRef.current !== null) cancelAnimationFrame(navScrollRafRef.current);
+        navScrollRafRef.current = requestAnimationFrame(() => {
+          navScrollRafRef.current = null;
+          runScroll();
+        });
       } else {
         runScroll();
       }
@@ -174,7 +212,7 @@ export function Navbar() {
         <div className={styles.inner}>
           {/* Logo */}
           <a
-            href="#home"
+            href={resolveHref('#home')}
             onClick={(e) => handleNavClick(e, '#home')}
             className={styles.logo}
             aria-label="Dhiraj Rajput Home"
@@ -190,7 +228,7 @@ export function Navbar() {
               return (
                 <a
                   key={link.label}
-                  href={link.href}
+                  href={resolveHref(link.href)}
                   onClick={(e) => handleNavClick(e, link.href)}
                   className={isActive ? styles.linkActive : styles.link}
                   aria-current={isActive ? 'location' : undefined}
@@ -213,7 +251,7 @@ export function Navbar() {
               title="Download Resume PDF"
             >
               <ResumeIcon />
-              <span className={styles.resumeText}>Resume</span>
+              <span>Resume</span>
             </a>
 
             {/* Desktop-only expandable social icons */}
@@ -288,14 +326,14 @@ export function Navbar() {
             aria-label="Mobile Navigation"
           >
             {/* Mobile Nav Links */}
-            <nav className={styles.mobileNavList}>
+            <nav className={styles.mobileNavList} aria-label="Mobile navigation">
               {navLinks.map((link) => {
                 const targetId = link.href.replace(/^#/, '');
                 const isActive = activeSection === targetId;
                 return (
                   <a
                     key={link.label}
-                    href={link.href}
+                    href={resolveHref(link.href)}
                     onClick={(e) => handleNavClick(e, link.href)}
                     className={`${styles.mobileNavLink} ${isActive ? styles.mobileNavLinkActive : ''}`}
                     aria-current={isActive ? 'location' : undefined}

@@ -15,12 +15,14 @@ export function ScrollToTop() {
 
   useEffect(() => {
     let ticking = false;
+    let rafId: number | null = null;
 
     const handleScroll = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
           ticking = false;
+          rafId = null;
           const shouldShow = window.scrollY > 320;
           setPastThreshold((prev) => (prev === shouldShow ? prev : shouldShow));
         });
@@ -42,6 +44,7 @@ export function ScrollToTop() {
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
   }, []);

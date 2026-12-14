@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Link } from 'react-router-dom';
 import { researchEntries } from '../../data/research';
 import { assetUrl } from '../../utils/assets';
 import { usePerfTier } from '../../hooks/usePerformanceTier';
@@ -11,6 +12,19 @@ import styles from './ResearchSection.module.css';
 
 const LAVA_COLORS = ['#ffd700', '#ff6600', '#ff2200', '#ff8c00', '#ffffff', '#4a1103'];
 const WATER_COLORS = ['#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#475569'];
+
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+const getIsLightSnapshot = (): boolean =>
+  document.documentElement.getAttribute('data-theme') === 'light';
+const getIsLightServerSnapshot = (): boolean => false;
 
 /**
  * Research & Innovation Section
@@ -31,7 +45,6 @@ export function ResearchSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
-  const baseTrackRef = useRef<HTMLDivElement>(null);
   const dropletRef = useRef<HTMLDivElement>(null);
   const dotElsRef = useRef<HTMLElement[]>([]);
 
@@ -67,34 +80,16 @@ export function ResearchSection() {
     );
   }, []);
 
-  const [isLightMode, setIsLightMode] = useState<boolean>(() => {
-    if (typeof document === 'undefined') return false;
-    return document.documentElement.getAttribute('data-theme') === 'light';
-  });
+  const isLightMode = useSyncExternalStore(
+    subscribeTheme,
+    getIsLightSnapshot,
+    getIsLightServerSnapshot,
+  );
   const isLightModeRef = useRef<boolean>(isLightMode);
 
-  // Track theme changes dynamically
   useEffect(() => {
-    const checkTheme = () => {
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
-      isLightModeRef.current = light;
-      setIsLightMode(light);
-    };
-    checkTheme();
-
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === 'data-theme') checkTheme();
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-
-    return () => observer.disconnect();
-  }, []);
+    isLightModeRef.current = isLightMode;
+  }, [isLightMode]);
 
   // Minecraft burst when merging with a dot
   const triggerMergeBurst = (dotIdx: number) => {
@@ -224,6 +219,8 @@ export function ResearchSection() {
       const stream = streamRef.current;
       const droplet = dropletRef.current;
 
+      let needsNextFrame = false;
+
       if (sectionEl && el && stream && droplet && spanRef.current > 0) {
         const currentScrollY = window.scrollY;
         const scrollDelta = currentScrollY - lastScrollYRef.current;
@@ -242,9 +239,6 @@ export function ResearchSection() {
           if (wasInViewRef.current) {
             wasInViewRef.current = false;
             resetAnimation();
-          }
-          if (nearView) {
-            animId = requestAnimationFrame(fluidLoop);
           }
           return;
         }
@@ -271,9 +265,10 @@ export function ResearchSection() {
 
         if (entryModeRef.current === 'fall-to-last') {
           const remaining = 1.0 - currentProgressRef.current;
-          if (remaining > 0.0005) {
+          if (remaining >= 0.0005) {
             const step = Math.max(remaining * 0.038, 0.0035);
             currentProgressRef.current = Math.min(currentProgressRef.current + step, 1.0);
+            needsNextFrame = 1.0 - currentProgressRef.current >= 0.0005;
           } else {
             currentProgressRef.current = 1.0;
           }
@@ -287,8 +282,9 @@ export function ResearchSection() {
           const target = maxTargetRef.current;
           const current = currentProgressRef.current;
           const diff = target - current;
-          if (Math.abs(diff) > 0.0002) {
+          if (Math.abs(diff) >= 0.0005) {
             currentProgressRef.current = current + diff * 0.18;
+            needsNextFrame = Math.abs(target - currentProgressRef.current) >= 0.0005;
           } else {
             currentProgressRef.current = target;
           }
@@ -337,23 +333,40 @@ export function ResearchSection() {
         });
       }
 
-      if (nearView || wasInViewRef.current) {
+      if (needsNextFrame && (nearView || wasInViewRef.current)) {
         animId = requestAnimationFrame(fluidLoop);
       }
     };
 
-    const startLoop = () => {
-      if (animId === null) {
+    const scheduleLoop = () => {
+      if (animId === null && (nearView || wasInViewRef.current)) {
         animId = requestAnimationFrame(fluidLoop);
+      }
+    };
+
+    const onScroll = () => {
+      scheduleLoop();
+    };
+
+    const onResize = () => {
+      measureLayout();
+      scheduleLoop();
+    };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        scheduleLoop();
+      } else {
+        stopLoop();
       }
     };
 
     const nearObserver = new IntersectionObserver(
       ([entry]) => {
         nearView = entry.isIntersecting;
-        if (nearView) {
-          startLoop();
-        } else if (!wasInViewRef.current) {
+        if (nearView || wasInViewRef.current) {
+          scheduleLoop();
+        } else {
           stopLoop();
         }
       },
@@ -361,12 +374,16 @@ export function ResearchSection() {
     );
     if (sectionRef.current) nearObserver.observe(sectionRef.current);
 
-    window.addEventListener('resize', measureLayout);
-    window.addEventListener('load', measureLayout);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('load', onResize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
-      window.removeEventListener('resize', measureLayout);
-      window.removeEventListener('load', measureLayout);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('load', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       nearObserver.disconnect();
       clearTimeout(timer1);
@@ -418,7 +435,7 @@ export function ResearchSection() {
         {/* Continuous Fluid Spine Track with Flowing Stream, Drop, and Minecraft Particles */}
         <div ref={trackRef} className={styles.spineTrack} aria-hidden="true">
           {/* Base Muted Track Line extending all the way to bottom of last card */}
-          <div ref={baseTrackRef} className={styles.baseTrack} />
+          <div className={styles.baseTrack} />
 
           {/* Liquid Stream filling downwards via GPU scaleY (zero layout reflow) */}
           <div ref={streamRef} className={styles.liquidStream} />
@@ -548,17 +565,35 @@ export function ResearchSection() {
                   tagClassName={styles.tag}
                 />
 
-                {entry.link && entry.link !== '#' && (
-                  <a
-                    href={entry.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    flexWrap: 'wrap',
+                    gap: '16px',
+                    width: '100%',
+                  }}
+                >
+                  <Link
+                    to={`/research/${entry.id}`}
                     className={styles.readLink}
-                    aria-label={`${entry.actionLabel || 'View Project ↗'}: ${entry.title}`}
+                    aria-label={`View details for ${entry.title}`}
                   >
-                    {entry.actionLabel || 'View Project ↗'}
-                  </a>
-                )}
+                    Details →
+                  </Link>
+                  {entry.link && entry.link !== '#' && (
+                    <a
+                      href={entry.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.readLink}
+                      aria-label={`${entry.actionLabel || 'View Project ↗'}: ${entry.title}`}
+                    >
+                      {entry.actionLabel || 'View Project ↗'}
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </article>

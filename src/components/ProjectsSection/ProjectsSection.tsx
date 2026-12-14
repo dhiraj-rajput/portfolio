@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { projects } from '../../data/projects';
 import { isMotionReduced } from '../../hooks/useMotionReduced';
 import { CodeIcon, LinkIcon, ChevronLeftIcon, ChevronRightIcon } from '../icons';
@@ -148,7 +149,7 @@ export function ProjectsSection() {
     const dy = e.clientY - startYRef.current;
 
     // Only engage horizontal drag if horizontal motion exceeds vertical
-    if (Math.abs(dx) > Math.abs(dy) || Math.abs(dx) > 8) {
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
       currentDxRef.current = dx;
 
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
@@ -288,7 +289,7 @@ export function ProjectsSection() {
           aria-label="Previous project"
           title="Previous project (←)"
         >
-          <ChevronLeftIcon width={22} height={22} />
+          <ChevronLeftIcon width={22} height={22} aria-hidden="true" />
         </button>
 
         {/* Draggable & Throw Card Track */}
@@ -353,7 +354,7 @@ export function ProjectsSection() {
               </div>
             </div>
 
-            {/* Card Footer (Repository & Live Links) */}
+            {/* Card Footer (Repository, Live & Case Study Links) */}
             <div className={styles.cardFooter}>
               <div className={styles.linksGroup}>
                 {currentProject.githubUrl && (
@@ -364,7 +365,7 @@ export function ProjectsSection() {
                     className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
                     aria-label={`View repository for ${currentProject.title}`}
                   >
-                    <CodeIcon width={17} height={17} />
+                    <CodeIcon width={17} height={17} aria-hidden="true" />
                     <span>View Repository</span>
                   </a>
                 )}
@@ -376,10 +377,17 @@ export function ProjectsSection() {
                     className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
                     aria-label={`View live demo for ${currentProject.title}`}
                   >
-                    <LinkIcon width={17} height={17} />
+                    <LinkIcon width={17} height={17} aria-hidden="true" />
                     <span>Live Demo</span>
                   </a>
                 )}
+                <Link
+                  to={`/projects/${currentProject.id}`}
+                  className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+                  aria-label={`Read case study for ${currentProject.title}`}
+                >
+                  <span>Case Study →</span>
+                </Link>
               </div>
 
               <div className={styles.cardBottomHint}>
@@ -394,7 +402,7 @@ export function ProjectsSection() {
                   onClick={handlePrev}
                   aria-label="Previous project"
                 >
-                  <ChevronLeftIcon width={16} height={16} />
+                  <ChevronLeftIcon width={16} height={16} aria-hidden="true" />
                   <span>Prev</span>
                 </button>
                 <span className={styles.mobileNavHint}>Flick card or tap</span>
@@ -405,11 +413,57 @@ export function ProjectsSection() {
                   aria-label="Next project"
                 >
                   <span>Next</span>
-                  <ChevronRightIcon width={16} height={16} />
+                  <ChevronRightIcon width={16} height={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
           </article>
+
+          {/* Inactive project cards kept in DOM (visually hidden & inert) so all projects are pre-rendered for SEO */}
+          {projects.map((project, idx) =>
+            idx === currentIndex ? null : (
+              <article
+                key={project.id}
+                className={styles.srOnlyCard}
+                aria-hidden="true"
+                inert
+              >
+                <div>
+                  <span>{project.category}</span>
+                  <span>{project.year}</span>
+                </div>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul>
+                    {project.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                <div>
+                  {(project.toolsUsed || project.tags).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <div>
+                  {project.githubUrl && (
+                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+                      View Repository
+                    </a>
+                  )}
+                  {project.liveUrl && project.liveUrl !== '#' && (
+                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+                      Live Demo
+                    </a>
+                  )}
+                  <Link to={`/projects/${project.id}`} className={styles.actionBtn} tabIndex={-1}>
+                    Case Study →
+                  </Link>
+                </div>
+              </article>
+            ),
+          )}
         </div>
 
         {/* Right Side Navigation Arrow */}
@@ -420,7 +474,7 @@ export function ProjectsSection() {
           aria-label="Next project"
           title="Next project (→)"
         >
-          <ChevronRightIcon width={22} height={22} />
+          <ChevronRightIcon width={22} height={22} aria-hidden="true" />
         </button>
       </div>
     </section>

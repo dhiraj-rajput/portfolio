@@ -1,3 +1,4 @@
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { navLinks } from '../../data/navLinks';
 import { contactInfo } from '../../data/contact';
 import { flutterScrollTo } from '../../utils/flutterScroll';
@@ -24,13 +25,26 @@ const ArrowUpIcon = () => (
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHomePage = location.pathname === '/';
+
+  const resolveHref = (href: string) => {
+    if (isHomePage) return href;
+    return href === '#home' ? '/' : `/${href}`;
+  };
+
   const scrollToTop = () => {
     flutterScrollTo(0);
   };
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('#')) {
       e.preventDefault();
+      if (!isHomePage) {
+        navigate(href === '#home' ? '/' : `/${href}`);
+        return;
+      }
       const targetId = href.slice(1);
       if (targetId === 'home') {
         flutterScrollTo(0);
@@ -48,14 +62,14 @@ export function Footer() {
         {/* Brand & Bio Column */}
         <div className={styles.brandCol}>
           <div className={styles.brandHeader}>
-            <a
-              href="#home"
-              onClick={(e) => handleNavClick(e, '#home')}
+            <Link
+              to={resolveHref('#home')}
+              onClick={(e) => handleLinkClick(e, '#home')}
               className={styles.logoLink}
-              aria-label="Scroll to home"
+              aria-label={isHomePage ? 'Scroll to home' : 'Back to home'}
             >
               <img src={assetUrl('logo.svg')} alt="" aria-hidden="true" width={48} height={27} className={styles.logoImg} />
-            </a>
+            </Link>
             <div className={styles.brandText}>
               <p className={styles.brandName}>Dhiraj Rajput</p>
               <p className={styles.brandRole}>Cybersecurity &amp; Full-Stack Engineer</p>
@@ -74,17 +88,17 @@ export function Footer() {
 
         {/* Quick Navigation Column */}
         <div className={styles.navCol}>
-          <h2 className={styles.colTitle}>Navigation</h2>
+          <p className={styles.colTitle}>Navigation</p>
           <ul className={styles.linkList} role="list">
             {navLinks.map((link) => (
               <li key={link.label}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
+                <Link
+                  to={resolveHref(link.href)}
+                  onClick={(e) => handleLinkClick(e, link.href)}
                   className={styles.footerLink}
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -92,7 +106,7 @@ export function Footer() {
 
         {/* Key Works & Research Column */}
         <div className={styles.worksCol}>
-          <h2 className={styles.colTitle}>Featured Research</h2>
+          <p className={styles.colTitle}>Featured Research</p>
           <ul className={styles.linkList} role="list">
             <li>
               <a
@@ -149,7 +163,7 @@ export function Footer() {
 
         {/* Connect Column */}
         <div className={styles.connectCol}>
-          <h2 className={styles.colTitle}>Connect</h2>
+          <p className={styles.colTitle}>Connect</p>
           <ul className={styles.linkList} role="list">
             <li>
               <a
@@ -207,7 +221,7 @@ export function Footer() {
       <div className={styles.bottomBar}>
         <div className={styles.bottomInner}>
           <p className={styles.copyright}>
-            &copy; {CURRENT_YEAR} Dhiraj Rajput. Built with React &amp; TypeScript.
+            &copy; <span suppressHydrationWarning>{CURRENT_YEAR}</span> Dhiraj Rajput. Built with React &amp; TypeScript.
           </p>
 
           <div className={styles.bottomActions}>

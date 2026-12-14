@@ -44,6 +44,7 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
   const likedRef = useRef(liked);
   const countsRef = useRef(counts);
   const pendingRef = useRef(pending);
+  const mutatedPiecesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     likedRef.current = liked;
@@ -66,9 +67,24 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
       const localCounts = readStorageMap<CountMap>(COUNTS_STORAGE_KEY) ?? {};
       if (!alive) return;
 
-      setLiked(localLiked);
+      const initialLiked: BoolMap = { ...localLiked };
+      for (const pieceId of mutatedPiecesRef.current) {
+        if (likedRef.current[pieceId]) initialLiked[pieceId] = true;
+        else delete initialLiked[pieceId];
+      }
+      likedRef.current = initialLiked;
+      setLiked(initialLiked);
+
+      const initialCounts: CountMap = { ...localCounts };
+      for (const pieceId of mutatedPiecesRef.current) {
+        if (pieceId in countsRef.current) {
+          initialCounts[pieceId] = countsRef.current[pieceId];
+        }
+      }
+      countsRef.current = initialCounts;
+      setCounts(initialCounts);
+
       if (!API_BASE) {
-        setCounts(localCounts);
         return;
       }
 
@@ -84,15 +100,39 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
         if (!alive) return;
 
         if (data.counts) {
-          setCounts(data.counts);
-          writeStorageMap(COUNTS_STORAGE_KEY, data.counts);
+          const mergedCounts: CountMap = { ...data.counts };
+          for (const pieceId of mutatedPiecesRef.current) {
+            if (pieceId in countsRef.current) {
+              mergedCounts[pieceId] = countsRef.current[pieceId];
+            }
+          }
+          for (const pieceId of Object.keys(pendingRef.current)) {
+            if (pendingRef.current[pieceId] && pieceId in countsRef.current) {
+              mergedCounts[pieceId] = countsRef.current[pieceId];
+            }
+          }
+          countsRef.current = mergedCounts;
+          setCounts(mergedCounts);
+          writeStorageMap(COUNTS_STORAGE_KEY, mergedCounts);
         }
         if (data.liked) {
-          setLiked(data.liked);
-          writeStorageMap(LIKED_STORAGE_KEY, data.liked);
+          const mergedLiked: BoolMap = { ...data.liked };
+          for (const pieceId of mutatedPiecesRef.current) {
+            if (likedRef.current[pieceId]) mergedLiked[pieceId] = true;
+            else delete mergedLiked[pieceId];
+          }
+          for (const pieceId of Object.keys(pendingRef.current)) {
+            if (pendingRef.current[pieceId]) {
+              if (likedRef.current[pieceId]) mergedLiked[pieceId] = true;
+              else delete mergedLiked[pieceId];
+            }
+          }
+          likedRef.current = mergedLiked;
+          setLiked(mergedLiked);
+          writeStorageMap(LIKED_STORAGE_KEY, mergedLiked);
         }
       } catch {
-        // Keep locally cached state if offline or API temporarily unreachable
+        // Keep locally cached counts and liked state if offline or API temporarily unreachable
       }
     }
 
@@ -104,6 +144,8 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
 
   const toggleLike = useCallback((pieceId: string) => {
     if (pendingRef.current[pieceId]) return;
+
+    mutatedPiecesRef.current.add(pieceId);
 
     const prevLiked = Boolean(likedRef.current[pieceId]);
     const prevCount = countsRef.current[pieceId] ?? 0;
@@ -153,6 +195,13 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
         const authoritativeCount =
           typeof data.count === 'number' ? Math.max(0, data.count) : optimisticCount;
 
+        const syncedLiked: BoolMap = { ...likedRef.current, [pieceId]: authoritativeLiked };
+        if (!authoritativeLiked) delete syncedLiked[pieceId];
+        likedRef.current = syncedLiked;
+
+        const syncedCounts: CountMap = { ...countsRef.current, [pieceId]: authoritativeCount };
+        countsRef.current = syncedCounts;
+
         setLiked((prev) => {
           const updated = { ...prev, [pieceId]: authoritativeLiked };
           if (!authoritativeLiked) delete updated[pieceId];
@@ -166,13 +215,24 @@ export function useArtLikes(enabled: boolean): ArtLikesState {
         });
       } catch {
         // Rollback optimistic update on failure
+        const restoredLiked: BoolMap = { ...likedRef.current, [pieceId]: prevLiked };
+        if (!prevLiked) delete restoredLiked[pieceId];
+        likedRef.current = restoredLiked;
+
+        const restoredCounts: CountMap = { ...countsRef.current, [pieceId]: prevCount };
+        countsRef.current = restoredCounts;
+
         setLiked((prev) => {
           const restored = { ...prev, [pieceId]: prevLiked };
           if (!prevLiked) delete restored[pieceId];
           writeStorageMap(LIKED_STORAGE_KEY, restored);
           return restored;
         });
-        setCounts((prev) => ({ ...prev, [pieceId]: prevCount }));
+        setCounts((prev) => {
+          const restored = { ...prev, [pieceId]: prevCount };
+          writeStorageMap(COUNTS_STORAGE_KEY, restored);
+          return restored;
+        });
       } finally {
         pendingRef.current = { ...pendingRef.current, [pieceId]: false };
         setPending((p) => ({ ...p, [pieceId]: false }));

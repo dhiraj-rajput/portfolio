@@ -44,6 +44,7 @@ export function ResearchVideoPlayer({
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const userPausedRef = useRef(false);
   const isScrubbingRef = useRef(false);
 
@@ -76,6 +77,7 @@ export function ResearchVideoPlayer({
   useEffect(() => {
     return () => {
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, []);
 
@@ -125,8 +127,10 @@ export function ResearchVideoPlayer({
   }, []);
 
   const triggerFlash = useCallback((kind: 'play' | 'pause') => {
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     setFlashIcon(kind);
-    window.setTimeout(() => {
+    flashTimerRef.current = setTimeout(() => {
+      flashTimerRef.current = null;
       setFlashIcon((cur) => (cur === kind ? null : cur));
     }, 450);
   }, []);
@@ -263,6 +267,7 @@ export function ResearchVideoPlayer({
   return (
     <div
       ref={containerRef}
+      data-video-player=""
       className={`${styles.player} ${variant === 'lightbox' ? styles.playerLightbox : styles.playerInline} ${showBar ? styles.controlsShown : ''}`}
       onMouseMove={revealControls}
       onMouseLeave={() => {

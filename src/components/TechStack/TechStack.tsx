@@ -7,7 +7,11 @@ import styles from './TechStack.module.css';
  */
 export function TechStack() {
   return (
-    <section className={styles.section} aria-label="Technologies and Frameworks">
+    <section
+      className={styles.section}
+      aria-label="Technologies and Frameworks"
+      data-pause-offscreen
+    >
       <div className={styles.header}>
         <h2 className={styles.heading}>Technologies &amp; Tools</h2>
         <p className={styles.subheading}>
