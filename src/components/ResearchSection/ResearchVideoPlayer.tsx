@@ -427,7 +427,11 @@ export function ResearchVideoPlayer({
             </div>
 
             <span className={styles.timeReadout}>
-              {formatTime(currentTime)} <span className={styles.timeSep}>/</span> {formatTime(duration)}
+              {formatTime(currentTime)}
+              <span className={styles.timeTotal}>
+                {' '}
+                <span className={styles.timeSep}>/</span> {formatTime(duration)}
+              </span>
             </span>
           </div>
 

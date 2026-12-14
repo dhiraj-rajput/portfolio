@@ -337,7 +337,7 @@
   align-items: center;
   justify-content: center;
   margin: 12px 0;
-  padding: 12px;
+  padding: clamp(6px, 2vw, 12px);
 }
 
 .videoFrame {
