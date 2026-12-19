@@ -173,6 +173,62 @@
   transform: translateX(2px);
 }
 
+/* Case Studies & Research Internal Links Strip */
+.caseStudiesBar {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.caseStudiesInner {
+  max-width: var(--content-max-width, 1380px);
+  margin: 0 auto;
+  padding: 14px clamp(16px, 3vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 28px;
+}
+
+.caseStudiesGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.caseStudiesLabel {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-2-text, var(--color-accent-text));
+  white-space: nowrap;
+}
+
+.caseStudiesList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.caseStudyLink {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.caseStudyLink:hover {
+  color: var(--text-primary);
+}
+
 /* Bottom Bar */
 .bottomBar {
   border-top: 1px solid var(--border-subtle);
@@ -323,6 +379,31 @@
 
   .footerLink:hover {
     transform: none;
+  }
+
+  .caseStudiesInner {
+    padding: 16px 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .caseStudiesGroup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .caseStudiesList {
+    gap: 2px 14px;
+  }
+
+  .caseStudyLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 13.5px;
   }
 
   /* Bottom bar: copyright on top, two full-width buttons below (ScrollToTop auto-hides over footer) */

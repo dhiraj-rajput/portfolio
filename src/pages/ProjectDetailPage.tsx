@@ -111,6 +111,7 @@ export function ProjectDetailPage() {
     '@graph': [
       {
         '@type': 'BreadcrumbList',
+        name: `${project.title} Breadcrumb`,
         itemListElement: [
           {
             '@type': 'ListItem',
@@ -204,6 +205,33 @@ export function ProjectDetailPage() {
 
             <hr className={styles.divider} />
 
+            {project.overview && (
+              <section className={styles.sectionBlock} aria-labelledby="overview-heading">
+                <h2 id="overview-heading" className={styles.sectionHeading}>
+                  Overview
+                </h2>
+                <p className={styles.lead}>{project.overview}</p>
+              </section>
+            )}
+
+            {project.architecture && project.architecture.length > 0 && (
+              <section className={styles.sectionBlock} aria-labelledby="architecture-heading">
+                <h2 id="architecture-heading" className={styles.sectionHeading}>
+                  System Architecture &amp; Implementation
+                </h2>
+                <ul className={styles.highlightsList}>
+                  {project.architecture.map((item) => (
+                    <li key={item} className={styles.highlightItem}>
+                      <span className={styles.highlightBullet} aria-hidden="true">
+                        ▹
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {project.highlights && project.highlights.length > 0 && (
               <section className={styles.sectionBlock} aria-labelledby="highlights-heading">
                 <h2 id="highlights-heading" className={styles.sectionHeading}>
@@ -220,6 +248,17 @@ export function ProjectDetailPage() {
                   ))}
                 </ul>
               </section>
+            )}
+
+            {project.impact && (
+              <aside className={styles.relatedBanner} aria-labelledby="impact-heading">
+                <div className={styles.relatedText}>
+                  <h2 id="impact-heading" className={styles.relatedEyebrow}>
+                    Engineering Impact
+                  </h2>
+                  <p className={styles.lead}>{project.impact}</p>
+                </div>
+              </aside>
             )}
 
             <section className={styles.sectionBlock} aria-labelledby="tech-heading">

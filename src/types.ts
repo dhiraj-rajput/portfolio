@@ -22,6 +22,9 @@ export interface Project {
   githubUrl?: string;
   liveUrl?: string;
   toolsUsed?: string[];
+  overview?: string;
+  architecture?: string[];
+  impact?: string;
 }
 
 export interface QuickFact {
@@ -79,6 +82,9 @@ export interface ResearchEntry {
   videoUrl?: string;
   videoCaption?: string;
   videoPoster?: string;
+  overview?: string;
+  architecture?: string[];
+  impact?: string;
 }
 
 export interface ExperienceEntry {

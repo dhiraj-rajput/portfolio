@@ -1,10 +1,27 @@
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { navLinks } from '../../data/navLinks';
 import { contactInfo } from '../../data/contact';
+import { projects } from '../../data/projects';
+import { researchEntries } from '../../data/research';
 import { flutterScrollTo } from '../../utils/flutterScroll';
 import { assetUrl } from '../../utils/assets';
 import styles from './Footer.module.css';
 import { MotionToggle } from './MotionToggle';
+
+const PROJECT_SHORT_LABELS: Record<string, string> = {
+  'neo-analytics': 'Neo-Analytics',
+  bidforge: 'BidForge',
+  'blind-navigation-cv': 'VACARS Blind Navigation',
+  'raksha-netra': 'RakshaNetra',
+  omniscient: 'Omniscient',
+  rift: 'RIFT Intrusion Framework',
+};
+
+const RESEARCH_SHORT_LABELS: Record<string, string> = {
+  'blind-navigation-paper': 'VACARS Paper (Springer Nature)',
+  rakshanetra: 'RakshaNetra Research',
+  bidforge: 'BidForge Research',
+};
 
 const ArrowUpIcon = () => (
   <svg
@@ -216,6 +233,42 @@ export function Footer() {
           </ul>
         </div>
       </div>
+
+      {/* Case Studies & Research Internal Links Strip */}
+      <nav className={styles.caseStudiesBar} aria-label="Projects and Research Case Studies">
+        <div className={styles.caseStudiesInner}>
+          <div className={styles.caseStudiesGroup}>
+            <span className={styles.caseStudiesLabel}>Case Studies</span>
+            <ul className={styles.caseStudiesList} role="list">
+              {projects.map((project) => (
+                <li key={project.id}>
+                  <Link
+                    to={`/projects/${project.id}/`}
+                    className={styles.caseStudyLink}
+                  >
+                    {PROJECT_SHORT_LABELS[project.id] ?? project.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.caseStudiesGroup}>
+            <span className={styles.caseStudiesLabel}>Research</span>
+            <ul className={styles.caseStudiesList} role="list">
+              {researchEntries.map((entry) => (
+                <li key={entry.id}>
+                  <Link
+                    to={`/research/${entry.id}/`}
+                    className={styles.caseStudyLink}
+                  >
+                    {RESEARCH_SHORT_LABELS[entry.id] ?? entry.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </nav>
 
       {/* Bottom Bar */}
       <div className={styles.bottomBar}>

@@ -27,7 +27,7 @@ function buildMetaDescription(entry: ResearchEntry): string {
   if (base.length >= 140 && base.length <= 160) return base;
   if (base.length > 160) return `${base.slice(0, 157).trimEnd()}...`;
 
-  const enriched = `${entry.venue} (${entry.year}) — ${base}`;
+  const enriched = `${entry.venue} (${entry.year}): ${base}`;
   if (enriched.length <= 160) return enriched;
   return `${enriched.slice(0, 157).trimEnd()}...`;
 }
@@ -111,34 +111,51 @@ export function ResearchDetailPage() {
     };
   }
 
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'BreadcrumbList',
+      name: `${entry.title} Breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Research',
+          item: `${SITE_URL}/#research`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: entry.title,
+          item: canonicalUrl,
+        },
+      ],
+    },
+    articleSchema,
+  ];
+
+  if (entry.videoUrl) {
+    graph.push({
+      '@type': 'VideoObject',
+      name: entry.videoCaption || entry.title,
+      description: entry.description,
+      thumbnailUrl: 'https://djphantom.tech/og.png',
+      uploadDate: '2026-09-07T00:00:00+05:30',
+      duration: 'PT10S',
+      contentUrl: 'https://djphantom.tech/vacars.mp4',
+      embedUrl: canonicalUrl,
+      author: { '@id': `${SITE_URL}/#person` },
+    });
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: `${SITE_URL}/`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Research',
-            item: `${SITE_URL}/#research`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: entry.title,
-            item: canonicalUrl,
-          },
-        ],
-      },
-      articleSchema,
-    ],
+    '@graph': graph,
   };
 
   return (
@@ -239,7 +256,7 @@ export function ResearchDetailPage() {
                         decoding="async"
                       />
                       <figcaption className={styles.mediaCaption}>
-                        {entry.title} — Visual Architecture Overview
+                        {entry.title} - Visual Architecture Overview
                       </figcaption>
                     </figure>
                   ) : null}
@@ -248,6 +265,44 @@ export function ResearchDetailPage() {
             )}
 
             <hr className={styles.divider} />
+
+            {entry.overview && (
+              <section className={styles.sectionBlock} aria-labelledby="research-overview-heading">
+                <h2 id="research-overview-heading" className={styles.sectionHeading}>
+                  Overview
+                </h2>
+                <p className={styles.lead}>{entry.overview}</p>
+              </section>
+            )}
+
+            {entry.architecture && entry.architecture.length > 0 && (
+              <section className={styles.sectionBlock} aria-labelledby="research-architecture-heading">
+                <h2 id="research-architecture-heading" className={styles.sectionHeading}>
+                  System Architecture &amp; Implementation
+                </h2>
+                <ul className={styles.highlightsList}>
+                  {entry.architecture.map((item) => (
+                    <li key={item} className={styles.highlightItem}>
+                      <span className={styles.highlightBullet} aria-hidden="true">
+                        ▹
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {entry.impact && (
+              <aside className={styles.relatedBanner} aria-labelledby="research-impact-heading">
+                <div className={styles.relatedText}>
+                  <h2 id="research-impact-heading" className={styles.relatedEyebrow}>
+                    Engineering Impact
+                  </h2>
+                  <p className={styles.lead}>{entry.impact}</p>
+                </div>
+              </aside>
+            )}
 
             <section className={styles.sectionBlock} aria-labelledby="research-tags-heading">
               <h2 id="research-tags-heading" className={styles.sectionHeading}>
