@@ -1,84 +1,46 @@
 # Dhiraj Rajput - Portfolio & Knowledge Base
 
-> Cybersecurity & Full-Stack Engineer. Published Researcher in Springer Nature. MIT-WPU Pune, India.
-> Updated: 2026-12-14
+> Cybersecurity & Full-Stack Engineer. Published Researcher in Springer Nature. MIT-WPU Pune, India. Updated: 2026-12-19.
 
-## Executive Summary
-Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune, Maharashtra, India. He builds distributed backend services in Go and Python, responsive frontends in React 19 and TypeScript, and published peer-reviewed assistive technology research combining computer vision with LLMs for real-time blind navigation in Springer Nature (Cureus Journal of Computer Science).
+Dhiraj Rajput is a software engineer and cybersecurity researcher based in Pune, Maharashtra, India (B.Tech CSE, Cybersecurity & Forensics, MIT-WPU Pune, 8.87 CGPA). He builds distributed backend services in Go and Python, responsive frontends in React and Next.js, and published peer-reviewed assistive technology research in Cureus Journal of Computer Science (Springer Nature).
 
-## Core Capabilities & Specializations
-- **Cybersecurity & Defense:** Endpoint security, digital forensics, RBAC, intrusion simulation (RIFT), LLM privacy proxies, PII sanitization (RakshaNetra).
-- **Distributed Systems & Backend:** Real-time streaming pipelines with Apache Kafka, Apache Spark, TimescaleDB, Redis, Go services, FastAPI, and Django REST.
-- **Frontend & UI Engineering:** React 19, TypeScript, Vite, CSS Modules, responsive layouts, WCAG AA accessibility (a11y).
-- **Edge AI & Assistive Tech:** Edge computer vision (OpenCV), multimodal LLM reasoning, Raspberry Pi wearable systems, low-latency voice interfaces.
+## Project Case Studies
 
-## Peer-Reviewed Publication
-- **Title:** "VACARS - Voice-Assisted Context-Aware Response System / Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation"
-- **Publisher:** Cureus Journal of Computer Science - Springer Nature (2026)
-- **DOI:** https://doi.org/10.7759/s44389-026-00265-x
-- **Stack:** Raspberry Pi, OpenCV, LLMs, IoT, Python
-- **Summary:** Integrated object detection, audio processing, and Generative AI on Raspberry Pi for blind navigation: 0.6s wake-word latency, 93% speech accuracy, and 88% obstacle detection.
+- [Neo-Analytics Case Study](https://djphantom.tech/projects/neo-analytics/): Dockerized real-time NASA NeoWs, JPL, and ESA asteroid telemetry streaming pipeline with Kafka, Spark, TimescaleDB, FastAPI, Next.js 3D, and Grafana.
+- [BidForge Case Study](https://djphantom.tech/projects/bidforge/): Five-agent LLM RFP analysis and proposal automation pipeline using TypeScript, LangChain, Gemma4, RAG on MongoDB Atlas Vector Search, and AWS S3.
+- [RakshaNetra Case Study](https://djphantom.tech/projects/raksha-netra/): Client-edge Manifest V3 Chrome extension and Next.js dashboard for local PII redaction before LLM sites using ONNX NER, regex rules, OCR image blurring, and PDF redaction.
+- [VACARS Blind Navigation Case Study](https://djphantom.tech/projects/blind-navigation-cv/): Raspberry Pi edge computer vision and multimodal LLM wearable achieving 0.6s wake-word latency, 93% speech accuracy, and 88% obstacle detection.
+- [Omniscient Case Study](https://djphantom.tech/projects/omniscient/): Collaborative task platform with local LLaMA ticket triage, RBAC, WebSockets, and 40% lower query latency via compound MongoDB indexes.
+- [RIFT Case Study](https://djphantom.tech/projects/rift/): Remote Intrusion Framework built with Go agents, Django REST, Celery, Redis, MySQL, and a React operations dashboard.
 
-## Selected Open Source Projects
-1. **Neo-Analytics (2023):**
-   - Stack: Python, Kafka, Spark, TimescaleDB, FastAPI, Next.js 3D, Grafana, Docker
-   - Dockerized streaming pipeline ingesting NASA NeoWs close-approach data through Kafka, processed by Spark consumers into TimescaleDB; enriched records from JPL and ESA APIs with concurrent producers, identifier fallbacks, and 404 hold-caching to tolerate partial data; served via FastAPI, a Next.js 3D interface, and Grafana dashboards with history tables for traceability.
-   - Code: https://github.com/dhiraj-rajput/neo-project
-2. **RakshaNetra (2026):**
-   - Stack: TypeScript, Next.js, ONNX, Chrome Extension (Manifest V3), OCR
-   - Client-edge privacy layer: Manifest V3 Chrome extension intercepting paste, typing, and file drops to redact PII locally before reaching LLM sites, using ONNX NER models plus regex rules for API keys and PAN, with OCR-based image blurring, PDF redaction, and an enterprise Next.js dashboard.
-   - Code: https://github.com/dhiraj-rajput/rakshak-pii
-3. **RIFT (Remote Intrusion Framework):**
-   - Security testing and simulated intrusion framework built with Go agents, Django REST, Celery, and Redis.
-   - Code: https://github.com/dhiraj-rajput/rift-agent
-4. **BidForge (2026):**
-   - Stack: TypeScript, LangChain, Gemma4, RAG, MongoDB Atlas Vector Search, AWS S3
-   - Five-agent LLM pipeline with LangChain and Gemma4 that parses RFPs, matches line items to a catalogue with RAG on MongoDB Atlas Vector Search, benchmarks competitor pricing, and drafts proposals with a human approval step before storing the PDF on AWS S3.
-   - Code: https://github.com/dhiraj-rajput/BidForge
-5. **Omniscient:**
-   - Collaborative task management platform featuring local LLaMA ticket triage, RBAC, and WebSockets (40% lower query latency via compound MongoDB indexes).
-   - Code: https://github.com/dhiraj-rajput/Omniscient
+## Research & Publications
 
-## Professional Experience
-- **OrbitAvanya Tech LLP** - Software Engineer Intern (Jul 2026 - Dec 2026, Pune, India)
-  - Built Winbidai (multi-tenant tender discovery & RFP drafting SaaS), Leadorbit (self-hosted B2B outreach automation), and Mind Elevate (enterprise coaching backend & RBAC analytics).
+- [VACARS - Springer Nature Paper Overview](https://djphantom.tech/research/blind-navigation-paper/): Peer-reviewed wearable assistive blind navigation system in Cureus Journal of Computer Science (Springer Nature, 2026).
+- [Springer Nature DOI Record](https://doi.org/10.7759/s44389-026-00265-x): Official DOI for "Integrating Computer Vision and Large Language Models for Real-Time Blind Navigation".
+- [RakshaNetra Research Overview](https://djphantom.tech/research/rakshanetra/): Applied AI privacy research on client-edge PII sanitization for LLMs.
+- [BidForge Research Overview](https://djphantom.tech/research/bidforge/): Multi-agent orchestration and RAG for enterprise RFP compliance.
 
-## Education & Certifications
-- **B.Tech in Computer Science & Engineering (Specialization: Cybersecurity & Forensics)**
-  - Dr. Vishwanath Karad MIT World Peace University (MIT-WPU), Pune (Aug 2023 - Present)
-  - CGPA: 8.87 / 10.0
-- **Certifications & Awards:**
-  - Ignisia 2026 Hackathon - 2nd Place
-  - Ciphathon 2026 Hackathon - 5th Place
-  - Oracle Cloud Foundations Associate (Oracle)
-  - Cisco Endpoint Security (Cisco)
-  - Junior Cybersecurity Analyst Career Path (Cisco)
-  - DevConf 2025 - "AI in Cybersecurity" (Speaker)
+## Open Source Repositories
 
-## Dedicated Pages
-### Project Case Studies
-- **Neo-Analytics:** https://djphantom.tech/projects/neo-analytics/
-- **BidForge:** https://djphantom.tech/projects/bidforge/
-- **Blind Navigation CV & LLM Wearable:** https://djphantom.tech/projects/blind-navigation-cv/
-- **RakshaNetra:** https://djphantom.tech/projects/raksha-netra/
-- **Omniscient:** https://djphantom.tech/projects/omniscient/
-- **RIFT (Remote Intrusion Framework):** https://djphantom.tech/projects/rift/
+- [Neo-Analytics (GitHub)](https://github.com/dhiraj-rajput/neo-project): Python, Kafka, Spark, TimescaleDB, FastAPI, Next.js 3D, Grafana, Docker.
+- [RakshaNetra (GitHub)](https://github.com/dhiraj-rajput/rakshak-pii): TypeScript, Next.js, ONNX NER, Manifest V3 Chrome Extension, OCR.
+- [BidForge (GitHub)](https://github.com/dhiraj-rajput/BidForge): TypeScript, LangChain, Gemma4, RAG, MongoDB Atlas Vector Search, AWS S3.
+- [RIFT Agent (GitHub)](https://github.com/dhiraj-rajput/rift-agent): Go, Django REST, Celery, Redis, React, MySQL.
+- [Omniscient (GitHub)](https://github.com/dhiraj-rajput/Omniscient): Django, React, LLaMA, WebSockets, MongoDB.
 
-### Research & Publications
-- **Real-Time Blind Navigation (Springer Nature Paper):** https://djphantom.tech/research/blind-navigation-paper/
-- **RakshaNetra (Client-Edge PII Redaction):** https://djphantom.tech/research/rakshanetra/
-- **BidForge (Multi-Agent RFP Intelligence):** https://djphantom.tech/research/bidforge/
+## Profiles & Machine-Readable Resources
 
-## Machine-Readable Resources
-- **Full Technical Dossier:** https://djphantom.tech/llms-full.txt
-- **Plain-Text Profile:** https://djphantom.tech/about.txt
-- **Resume (PDF):** https://djphantom.tech/Dhiraj_Rajput_Resume_2026.pdf
+- [Portfolio Homepage](https://djphantom.tech/): Main portfolio of Dhiraj Rajput.
+- [Full Technical Dossier](https://djphantom.tech/llms-full.txt): Complete machine-readable technical dossier.
+- [Plain-Text Profile](https://djphantom.tech/about.txt): Plain-text summary.
+- [Resume (PDF)](https://djphantom.tech/Dhiraj_Rajput_Resume_2026.pdf): 2026 engineering resume.
+- [LinkedIn Profile](https://www.linkedin.com/in/dhiraj-rajput-): Professional profile of Dhiraj Rajput.
+- [GitHub Profile](https://github.com/dhiraj-rajput): Open source repositories and contributions.
+- [ORCID Record](https://orcid.org/0009-0003-3091-6589): Verified academic researcher identifier.
+- [Google Scholar Profile](https://scholar.google.com/citations?user=KOjSc_MAAAAJ): Peer-reviewed publication index.
+- [DevConf 2025 Talk](https://www.youtube.com/watch?v=rSsRnHpn0qo): "AI in Cybersecurity" conference talk.
 
-## Contact Information
-- **Email:** rajputdhiraj1010@gmail.com
-- **LinkedIn:** https://www.linkedin.com/in/dhiraj-rajput-
-- **GitHub:** https://github.com/dhiraj-rajput
-- **ORCID:** https://orcid.org/0009-0003-3091-6589
-- **Google Scholar:** https://scholar.google.com/citations?user=KOjSc_MAAAAJ
-- **WhatsApp:** https://wa.me/917972742879
-- **Portfolio Website:** https://djphantom.tech/
+## Optional
+
+- [Email Dhiraj Rajput](mailto:rajputdhiraj1010@gmail.com): Direct contact for engineering and security roles.
+- [WhatsApp Contact](https://wa.me/917972742879): Direct messaging (+91 79727 42879).

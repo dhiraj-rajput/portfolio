@@ -45,5 +45,19 @@ export default defineConfig({
   ssgOptions: {
     dirStyle: 'nested',
     concurrency: 1,
+    onPageRendered(_route, renderedHTML) {
+      const assetsDir = path.resolve(__dirname, 'dist/assets')
+      if (!fs.existsSync(assetsDir)) return renderedHTML
+      const preloadFonts = fs
+        .readdirSync(assetsDir)
+        .filter((f) => /^(outfit|inter)-latin-wght-normal-.*\.woff2$/.test(f))
+        .map(
+          (f) =>
+            `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin>`,
+        )
+        .join('')
+      if (!preloadFonts) return renderedHTML
+      return renderedHTML.replace('</head>', `${preloadFonts}</head>`)
+    },
   },
 })

@@ -162,7 +162,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className={styles.footerLink}
               >
-                RIFT Intrusion Framework ↗
+                RIFT Agent (GitHub) ↗
               </a>
             </li>
             <li>

@@ -216,7 +216,7 @@
   font-family: var(--font-mono, var(--font-heading));
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* Step Dots */
@@ -463,8 +463,7 @@
 .cardBottomHint {
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--text-muted);
-  opacity: 0.75;
+  color: var(--text-secondary);
 }
 
 .mobileNavRow {
